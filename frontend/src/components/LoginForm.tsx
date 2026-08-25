@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -29,13 +30,16 @@ type SubmissionPayload = {
 };
 
 export default function LoginForm({ role }: LoginFormProps) {
+  const router = useRouter();
+
   const [isSubmitting, setIsSubmitting] = useState(false);
+
   const [submissionFeedback, setSubmissionFeedback] = useState<{
     type: 'success' | 'error' | 'info';
     message: string;
     payload?: SubmissionPayload;
   } | null>(null);
-
+  
   const isCitizen = role === 'citizen';
   const roleTitle = isCitizen ? 'Citizen Login' : 'Authority Login';
   const roleSubtitle = isCitizen
@@ -79,25 +83,31 @@ export default function LoginForm({ role }: LoginFormProps) {
       console.log("📥 Backend response:", response);
 
       if (response.success) {
-        setSubmissionFeedback({
-          type: "success",
-          message: `Authenticated successfully! Role: ${role.toUpperCase()}`,
-        });
-      } else {
-        setSubmissionFeedback({
-          type: "error",
-          message: response.error || response.message || "Login failed",
-        });
+        console.log("✅ Access token received");
+
+        if (role === "citizen") {
+          router.push("/citizen/dashboard");
+        } else {
+          router.push("/authority/dashboard");
+        }
+
+        return;
       }
+
+      setSubmissionFeedback({
+        type: "error",
+        message: response.error || response.message || "Login failed",
+      });
 
     } catch (err) {
       console.error("❌ Login request failed:", err);
 
       setSubmissionFeedback({
         type: "error",
-        message: err instanceof Error
-          ? err.message
-          : "Failed to communicate with backend",
+        message:
+          err instanceof Error
+            ? err.message
+            : "Failed to communicate with backend",
       });
 
     } finally {
@@ -126,14 +136,14 @@ export default function LoginForm({ role }: LoginFormProps) {
         {/* Header Icon & Branding */}
         <div className="text-center space-y-2 mb-6">
           <div className={`w-12 h-12 rounded-xl flex items-center justify-center mx-auto border shadow-inner ${isCitizen
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-600'
-              : 'bg-blue-50 border-blue-200 text-blue-600'
+            ? 'bg-emerald-50 border-emerald-200 text-emerald-600'
+            : 'bg-blue-50 border-blue-200 text-blue-600'
             }`}>
             {isCitizen ? <UserCheck className="w-6 h-6" /> : <ShieldAlert className="w-6 h-6" />}
           </div>
           <span className={`inline-block text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded border ${isCitizen
-              ? 'bg-emerald-50 text-emerald-700 border-emerald-250'
-              : 'bg-blue-50 text-blue-700 border-blue-200'
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-250'
+            : 'bg-blue-50 text-blue-700 border-blue-200'
             }`}>
             {isCitizen ? 'Public Portal' : 'Restricted Command Portal'}
           </span>
@@ -148,10 +158,10 @@ export default function LoginForm({ role }: LoginFormProps) {
         {/* Feedback Alert Banner if submitted */}
         {submissionFeedback && (
           <div className={`mb-6 p-4 rounded-xl text-xs border ${submissionFeedback.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-              : submissionFeedback.type === 'error'
-                ? 'bg-red-50 border-red-200 text-red-800'
-                : 'bg-slate-50 border-slate-200 text-slate-700'
+            ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+            : submissionFeedback.type === 'error'
+              ? 'bg-red-50 border-red-200 text-red-800'
+              : 'bg-slate-50 border-slate-200 text-slate-700'
             }`}>
             <div className="flex items-start space-x-2">
               {submissionFeedback.type === 'success' ? (
@@ -262,8 +272,8 @@ export default function LoginForm({ role }: LoginFormProps) {
             type="submit"
             disabled={isSubmitting}
             className={`w-full mt-2 py-3 rounded-lg font-bold text-xs text-white shadow-lg transition-all flex items-center justify-center space-x-2 ${isCitizen
-                ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/10'
-                : 'bg-blue-600 hover:bg-blue-700 shadow-blue-600/10'
+              ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/10'
+              : 'bg-blue-600 hover:bg-blue-700 shadow-blue-600/10'
               } disabled:opacity-50`}
           >
             {isSubmitting ? (
@@ -282,9 +292,8 @@ export default function LoginForm({ role }: LoginFormProps) {
           <span>Don&apos;t have an account? </span>
           <Link
             href={isCitizen ? '/citizen/register' : '/authority/register'}
-            className={`font-semibold ${
-              isCitizen ? 'text-emerald-600 hover:underline' : 'text-blue-600 hover:underline'
-            }`}
+            className={`font-semibold ${isCitizen ? 'text-emerald-600 hover:underline' : 'text-blue-600 hover:underline'
+              }`}
           >
             Register here &rarr;
           </Link>

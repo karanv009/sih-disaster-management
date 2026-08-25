@@ -67,19 +67,19 @@ export default function Navbar() {
 
           {/* Desktop Navigation Links */}
           <nav className="hidden md:flex items-center space-x-6 text-sm font-medium text-slate-600">
-            <Link href="/" className="hover:text-blue-400 transition-colors">
+            <Link href="/" className="relative py-1 hover:text-blue-600 transition-colors duration-200 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-blue-600 after:transition-all after:duration-200 hover:after:w-full">
               Home
             </Link>
-            <Link href="#about" className="hover:text-blue-400 transition-colors">
+            <Link href="#about" className="relative py-1 hover:text-blue-600 transition-colors duration-200 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-blue-600 after:transition-all after:duration-200 hover:after:w-full">
               About
             </Link>
-            <Link href="#features" className="hover:text-blue-400 transition-colors">
+            <Link href="#features" className="relative py-1 hover:text-blue-600 transition-colors duration-200 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-blue-600 after:transition-all after:duration-200 hover:after:w-full">
               Features
             </Link>
-            <Link href="#how-it-works" className="hover:text-blue-400 transition-colors">
+            <Link href="#how-it-works" className="relative py-1 hover:text-blue-600 transition-colors duration-200 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-blue-600 after:transition-all after:duration-200 hover:after:w-full">
               How It Works
             </Link>
-            <Link href="#disaster-types" className="hover:text-blue-400 transition-colors">
+            <Link href="#disaster-types" className="relative py-1 hover:text-blue-600 transition-colors duration-200 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-blue-600 after:transition-all after:duration-200 hover:after:w-full">
               Disaster Types
             </Link>
           </nav>
@@ -88,26 +88,27 @@ export default function Navbar() {
           <div className="hidden md:flex items-center space-x-2.5">
             <Link
               href="/citizen/login"
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 hover:border-slate-300 transition shadow-sm"
+              className="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 hover:border-slate-300 hover:shadow-md transition-all duration-200 active:scale-95 shadow-sm"
             >
               <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
               <span>Citizen Login</span>
             </Link>
             <Link
               href="/authority/login"
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/10 transition"
+              className="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/20 hover:shadow-lg hover:shadow-blue-600/30 transition-all duration-200 active:scale-95"
             >
               <ShieldAlert className="w-3.5 h-3.5 text-blue-100" />
               <span>Authority Login</span>
             </Link>
             <Link
               href="/citizen/register"
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition shadow-sm"
+              className="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 hover:border-emerald-300 hover:shadow-md transition-all duration-200 active:scale-95 shadow-sm"
             >
               <UserPlus className="w-3.5 h-3.5 text-emerald-600" />
               <span>Register</span>
             </Link>
           </div>
+
 
           {/* Mobile menu button */}
           <div className="flex md:hidden">

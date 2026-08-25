@@ -12,9 +12,9 @@ export default function Hero() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           
           {/* Left Column: Text Content */}
-          <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
+          <div className="lg:col-span-7 space-y-8 text-center lg:text-left">
             {/* Mission Tagline Badge */}
-            <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-blue-600 shadow-sm">
+            <div className="animate-fade-in-up inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-blue-600 shadow-sm">
               <span className="flex h-2 w-2 relative">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
@@ -27,7 +27,7 @@ export default function Hero() {
             </div>
 
             {/* Main Heading */}
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+            <h1 className="animate-fade-in-up animation-delay-100 text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-tight">
               Smart Disaster Management <br className="hidden sm:inline" />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-sky-600 to-indigo-600">
                 for Safer Communities
@@ -35,23 +35,23 @@ export default function Hero() {
             </h1>
 
             {/* Supporting Text */}
-            <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+            <p className="animate-fade-in-up animation-delay-200 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
               A unified platform connecting citizens and authorities for faster disaster reporting, 
               real-time awareness, coordinated response, and safer communities.
             </p>
 
             {/* Call to Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+            <div className="animate-fade-in-up animation-delay-300 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
               <Link
                 href="/citizen/login"
-                className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 py-3.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold text-sm shadow-xl shadow-red-600/20 border border-red-500/50 transition-all hover:scale-[1.02]"
+                className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-7 py-4 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold text-sm shadow-xl shadow-red-600/25 border border-red-500/50 transition-all duration-200 hover:scale-[1.03] hover:shadow-2xl hover:shadow-red-600/30 active:scale-[0.99]"
               >
                 <AlertCircle className="w-4 h-4 text-red-100" />
                 <span>Report a Disaster</span>
               </Link>
               <Link
                 href="/authority/login"
-                className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 py-3.5 rounded-lg bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm border border-slate-200 hover:border-slate-300 transition-all shadow-sm"
+                className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-7 py-4 rounded-lg bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm border border-slate-200 hover:border-slate-300 transition-all duration-200 hover:scale-[1.02] hover:shadow-md active:scale-[0.99] shadow-sm"
               >
                 <ShieldAlert className="w-4 h-4 text-blue-600" />
                 <span>Authority Login</span>
@@ -59,7 +59,7 @@ export default function Hero() {
             </div>
 
             {/* Trust Badges / Protocol Highlights */}
-            <div className="pt-6 border-t border-slate-200 grid grid-cols-3 gap-4 text-center lg:text-left">
+            <div className="animate-fade-in-up animation-delay-400 pt-4 border-t border-slate-200 grid grid-cols-3 gap-4 text-center lg:text-left">
               <div>
                 <p className="text-xs text-slate-500 font-mono">INCIDENT TRIAGE</p>
                 <p className="text-sm font-semibold text-slate-800 flex items-center justify-center lg:justify-start space-x-1 mt-0.5">
@@ -85,8 +85,8 @@ export default function Hero() {
           </div>
 
           {/* Right Column: Tactical Geo-Awareness Card / Mock Situational Map */}
-          <div className="lg:col-span-5 relative">
-            <div className="relative rounded-2xl bg-white border border-slate-200 shadow-xl p-5 overflow-hidden">
+          <div className="lg:col-span-5 relative animate-fade-in animation-delay-300">
+            <div className="relative rounded-2xl bg-white border border-slate-200 shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 p-5 overflow-hidden">
               {/* Header of Visual Widget */}
               <div className="flex items-center justify-between pb-4 border-b border-slate-200">
                 <div className="flex items-center space-x-2">
@@ -151,7 +151,7 @@ export default function Hero() {
                   <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
                   <span>Telemetry Feed: OK</span>
                 </span>
-                <span className="text-blue-600">REST API Ready (Next.js & Express)</span>
+                <span className="text-blue-600">REST API Ready (Next.js &amp; Express)</span>
               </div>
             </div>
           </div>
@@ -161,3 +161,4 @@ export default function Hero() {
     </section>
   );
 }
+

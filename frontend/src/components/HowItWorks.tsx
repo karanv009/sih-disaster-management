@@ -1,4 +1,4 @@
-import { MOCK_WORKFLOW_STEPS } from '@/data/mockData';
+﻿import { MOCK_WORKFLOW_STEPS } from '@/data/mockData';
 import { ChevronRight, FileSpreadsheet, ShieldCheck, Cpu, Truck, CheckCircle2 } from 'lucide-react';
 
 export default function HowItWorks() {
@@ -19,6 +19,11 @@ export default function HowItWorks() {
     }
   };
 
+  const stepDelayClass = (idx: number) => {
+    const delays = ['animation-delay-100', 'animation-delay-200', 'animation-delay-300', 'animation-delay-400', 'animation-delay-500'];
+    return delays[idx] ?? '';
+  };
+
   return (
     <section id="how-it-works" className="bg-white py-20 border-b border-slate-200 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -37,7 +42,7 @@ export default function HowItWorks() {
         </div>
 
         {/* Workflow Diagram Banner */}
-        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 lg:p-8 mb-12 shadow-sm">
+        <div className="animate-fade-in bg-slate-50 border border-slate-200 rounded-2xl p-6 lg:p-8 mb-12 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-4 font-mono text-xs font-bold text-slate-700 pb-6 border-b border-slate-200">
             <span className="text-slate-500">INCIDENT LIFECYCLE PIPELINE</span>
             <div className="flex items-center space-x-2 text-slate-500">
@@ -49,8 +54,18 @@ export default function HowItWorks() {
           {/* Timeline Grid */}
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4 pt-6 relative">
             {MOCK_WORKFLOW_STEPS.map((item, idx) => (
-              <div key={item.code} className="relative flex flex-col justify-between">
+              <div
+                key={item.code}
+                className={`animate-fade-in-up ${stepDelayClass(idx)} relative flex flex-col justify-between`}
+              >
                 <div>
+                  {/* Step Number */}
+                  <div className="mb-3">
+                    <span className="text-[10px] font-mono font-extrabold text-slate-400 tracking-widest">
+                      STEP {String(item.step).padStart(2, '0')}
+                    </span>
+                  </div>
+
                   {/* Step Code Badge & Icon */}
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center space-x-2">

@@ -60,7 +60,7 @@ export default function Stats() {
           {MOCK_SITUATION_STATS.map((stat) => (
             <div
               key={stat.id}
-              className={`p-6 rounded-xl border transition-all duration-200 ${getBorderColor(
+              className={`group p-6 rounded-xl border transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${getBorderColor(
                 stat.color
               )}`}
             >
@@ -68,7 +68,7 @@ export default function Stats() {
                 <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider font-mono">
                   {stat.label}
                 </span>
-                <div className="p-2 rounded-lg bg-white border border-slate-200">
+                <div className="p-2 rounded-lg bg-white border border-slate-200 transition-transform duration-200 group-hover:scale-110">
                   {getIcon(stat.color)}
                 </div>
               </div>
@@ -87,6 +87,7 @@ export default function Stats() {
             </div>
           ))}
         </div>
+
 
       </div>
     </section>

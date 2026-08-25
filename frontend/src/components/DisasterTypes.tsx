@@ -1,4 +1,4 @@
-import { MOCK_DISASTER_CATEGORIES } from '@/data/mockData';
+﻿import { MOCK_DISASTER_CATEGORIES } from '@/data/mockData';
 import { Waves, Zap, Wind, Flame, Mountain, CloudLightning, ShieldAlert } from 'lucide-react';
 
 export default function DisasterTypes() {
@@ -56,14 +56,14 @@ export default function DisasterTypes() {
           {MOCK_DISASTER_CATEGORIES.map((disaster) => (
             <div
               key={disaster.id}
-              className="p-6 rounded-xl bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-all flex flex-col justify-between shadow-sm"
+              className="group p-6 rounded-xl bg-white border border-slate-200 hover:border-slate-300 hover:-translate-y-1.5 hover:shadow-lg transition-all duration-300 flex flex-col justify-between shadow-sm"
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                  <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 group-hover:bg-white group-hover:scale-110 transition-all duration-200">
                     {getDisasterIcon(disaster.iconName)}
                   </div>
-                  <span className={`text-[10px] font-mono px-2.5 py-1 rounded border font-semibold ${getAlertBadgeColor(disaster.alertLevel)}`}>
+                  <span className={`text-[10px] font-mono px-2.5 py-1 rounded border font-semibold whitespace-nowrap ${getAlertBadgeColor(disaster.alertLevel)}`}>
                     {disaster.badgeText}
                   </span>
                 </div>
@@ -77,7 +77,7 @@ export default function DisasterTypes() {
 
               <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] font-mono text-slate-500">
                 <span>Threat Rating</span>
-                <span className="font-bold text-slate-700">{disaster.alertLevel}</span>
+                <span className="font-bold text-slate-800">{disaster.alertLevel}</span>
               </div>
             </div>
           ))}

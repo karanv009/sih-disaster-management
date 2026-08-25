@@ -70,13 +70,13 @@ export default function Features() {
           {MOCK_CORE_PILLARS.map((pillar) => (
             <div
               key={pillar.id}
-              className="p-6 rounded-xl bg-white border border-slate-200 hover:border-slate-300 transition-all group relative overflow-hidden shadow-sm"
+              className="group p-6 rounded-xl bg-white border border-slate-200 hover:border-slate-300 hover:-translate-y-1.5 hover:shadow-md transition-all duration-300 relative overflow-hidden"
             >
               <div className="flex items-center justify-between mb-4">
-                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 group-hover:border-slate-300 transition">
+                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 group-hover:border-slate-300 group-hover:scale-110 transition-all duration-200">
                   {getPillarIcon(pillar.iconName)}
                 </div>
-                <span className="font-mono text-2xl font-bold text-slate-300 group-hover:text-slate-400 transition">
+                <span className="font-mono text-2xl font-bold text-slate-300 group-hover:text-slate-400 transition-colors duration-200">
                   {pillar.number}
                 </span>
               </div>
@@ -89,6 +89,7 @@ export default function Features() {
             </div>
           ))}
         </div>
+
 
         {/* Detailed Platform Capabilities Header */}
         <div className="border-t border-slate-200 pt-16 mb-12">
@@ -112,11 +113,11 @@ export default function Features() {
           {MOCK_PLATFORM_FEATURES.map((feature) => (
             <div
               key={feature.id}
-              className="p-6 rounded-xl bg-white border border-slate-200 hover:bg-slate-50/50 hover:border-slate-300 transition-all flex flex-col justify-between shadow-sm"
+              className="group p-6 rounded-xl bg-white border border-slate-200 hover:border-slate-300 hover:-translate-y-1 hover:shadow-md transition-all duration-300 flex flex-col justify-between shadow-sm"
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 group-hover:scale-110 transition-transform duration-200">
                     {getFeatureIcon(feature.iconName)}
                   </div>
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
@@ -133,11 +134,12 @@ export default function Features() {
 
               <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] font-mono text-slate-500">
                 <span>Architecture Ready</span>
-                <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+                <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:translate-x-1 transition-transform duration-200" />
               </div>
             </div>
           ))}
         </div>
+
 
       </div>
     </section>

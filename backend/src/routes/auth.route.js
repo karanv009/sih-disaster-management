@@ -2,10 +2,11 @@ const express = require("express");
 const router = express.Router();
 const { protect, authorize } = require("../middleware/auth.middleware");
 
-const { register, login } = require("../controllers/auth.controller");
+const { register, login, refreshToken } = require("../controllers/auth.controller");
 
 router.post("/register", register);
 router.post("/login", login);
+router.post("/refresh-token", refreshToken);
 router.get("/me", protect, (req, res) => {
   res.json(req.user);
 });
