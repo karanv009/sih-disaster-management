@@ -1,16 +1,18 @@
 const mongoose= require("mongoose");
-const dns = require("dns");
 
 const config=require("./config");
 
-async function connectDB(){
-    if (config.MONGO_DNS_SERVERS.length > 0) {
-        dns.setServers(config.MONGO_DNS_SERVERS);
-    }
+const dns = require("dns");
 
+dns.setServers([
+  "1.1.1.1",
+  "8.8.8.8",
+]);
+
+async function connectDB(){
     await mongoose.connect(config.MONGO_URI)
 
-    console.log("connected to db");
+    console.log("connectd to db");
 }
 
 module.exports=connectDB;

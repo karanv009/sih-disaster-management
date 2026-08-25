@@ -1,27 +1,20 @@
-const express = require("express");
+const express=require("express");
 const authRouter = require("./routes/auth.route.js");
-const cookieParser = require("cookie-parser");
+const incidentRoutes = require("./routes/incident.route.js");
+const alertRoutes = require("./routes/alert.route.js");
+const app=express();
+
 const cors = require("cors");
-const incidentRouter = require("./routes/incidentRoutes.js");
+app.use(cors());
 
-const app = express();
-
-app.use(
-    cors({
-        origin: "http://localhost:3000",
-        credentials: true,
-    })
-);
-
-console.log("✅ CORS CONFIGURED FOR http://localhost:3000");
-
-app.use(cookieParser());
 app.use(express.json());
-app.use("/api/incidents", incidentRouter);
-app.use("/api/auth", authRouter);
 
-app.get("/", (req, res) => {
+app.use("/api/auth",authRouter);
+app.use("/api/incidents", incidentRoutes);
+app.use("/api/alerts", alertRoutes);
+
+app.get("/",(req,res)=>{
     res.send("server is running");
-});
+})
 
 module.exports = app;

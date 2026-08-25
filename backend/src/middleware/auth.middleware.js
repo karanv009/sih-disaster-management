@@ -1,78 +1,39 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/user.model");
 
+// Step 1: Verify token, attach user to request
 exports.protect = async (req, res, next) => {
   try {
-    const authHeader = req.headers.authorization;
+    let token;
 
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      return res.status(401).json({
-        success: false,
-        message: "Access token required",
-      });
+    if (req.headers.authorization && req.headers.authorization.startsWith("Bearer")) {
+      token = req.headers.authorization.split(" ")[1];
     }
 
-    const token = authHeader.split(" ")[1];
-
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_ACCESS_SECRET
-    );
-
-    const user = await User.findById(decoded.id).select("-password");
-
-    if (!user) {
-      return res.status(401).json({
-        success: false,
-        message: "User associated with token not found",
-      });
+    if (!token) {
+      return res.status(401).json({ message: "Not authorized, no token" });
     }
 
-    req.user = user;
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    req.user = await User.findById(decoded.id).select("-password");
+
+    if (!req.user) {
+      return res.status(401).json({ message: "User not found" });
+    }
 
     next();
   } catch (error) {
-    if (error.name === "TokenExpiredError") {
-      return res.status(401).json({
-        success: false,
-        message: "Access token expired",
-        code: "ACCESS_TOKEN_EXPIRED",
-      });
-    }
-
-    if (error.name === "JsonWebTokenError") {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid access token",
-        code: "INVALID_ACCESS_TOKEN",
-      });
-    }
-
-    console.error("Authentication middleware error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Authentication service error",
-    });
+    res.status(401).json({ message: "Not authorized, token failed" });
   }
 };
 
+// Step 2: Check role — usage: authorize("authority", "admin")
 exports.authorize = (...allowedRoles) => {
   return (req, res, next) => {
-    if (!req.user) {
-      return res.status(401).json({
-        success: false,
-        message: "Authentication required",
-      });
-    }
-
     if (!allowedRoles.includes(req.user.role)) {
-      return res.status(403).json({
-        success: false,
-        message: "Access denied: insufficient permissions",
-      });
+      return res.status(403).json({ message: "Access denied: insufficient role" });
     }
-
     next();
   };
 };
