@@ -19,6 +19,7 @@ import {
   Building2,
 } from 'lucide-react';
 import { clearStoredTokens } from '@/lib/api';
+import PulsingDot from '@/components/ui/PulsingDot';
 
 interface NavItem {
   label: string;
@@ -79,7 +80,8 @@ export default function AuthoritySidebar() {
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + '/');
 
-  const levelLabel = authorityLevel?.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) || 'Authority';
+  const levelLabel =
+    authorityLevel?.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) || 'Authority';
 
   return (
     <aside
@@ -89,8 +91,8 @@ export default function AuthoritySidebar() {
     >
       {/* Logo */}
       <div className="flex items-center gap-2.5 px-4 py-4 border-b border-slate-100">
-        <Link href="/" className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-blue-600 text-white shrink-0">
+        <Link href="/" className="flex items-center gap-2 group">
+          <div className="p-1.5 rounded-lg bg-blue-600 text-white shrink-0 transition-transform duration-200 group-hover:scale-105 shadow-xs shadow-blue-500/20">
             <Shield className="w-4 h-4" />
           </div>
           {!collapsed && (
@@ -98,7 +100,7 @@ export default function AuthoritySidebar() {
               <span className="font-extrabold text-sm tracking-tight text-slate-900 font-mono block">
                 ResQ<span className="text-blue-600">tech</span>
               </span>
-              <span className="text-[10px] text-slate-400 block">Command Portal</span>
+              <span className="text-[10px] text-slate-400 block font-medium">Command Portal</span>
             </div>
           )}
         </Link>
@@ -106,14 +108,11 @@ export default function AuthoritySidebar() {
 
       {/* Live indicator */}
       {!collapsed && (
-        <div className="px-4 py-2.5 border-b border-slate-100">
+        <div className="px-4 py-2.5 border-b border-slate-100 bg-slate-50/50">
           <div className="flex items-center gap-2">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-            </span>
-            <span className="text-[10px] font-semibold text-emerald-600 uppercase tracking-wider">
-              System Live
+            <PulsingDot variant="live" size="sm" />
+            <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">
+              Command Network Live
             </span>
           </div>
         </div>
@@ -134,16 +133,23 @@ export default function AuthoritySidebar() {
                 key={item.href}
                 href={item.href}
                 title={item.label}
-                className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors mb-0.5 ${
+                className={`relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 mb-0.5 ${
                   active
-                    ? 'bg-blue-50 text-blue-700 border border-blue-100'
+                    ? 'bg-blue-50 text-blue-700 font-semibold border border-blue-100/80 shadow-xs'
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent'
                 }`}
               >
-                <item.icon className={`w-4 h-4 shrink-0 ${active ? 'text-blue-600' : ''}`} />
+                {active && (
+                  <span className="absolute left-0 top-1.5 bottom-1.5 w-1 bg-blue-600 rounded-r-full" />
+                )}
+                <item.icon
+                  className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                    active ? 'text-blue-600 scale-105' : 'text-slate-400 group-hover:text-slate-600'
+                  }`}
+                />
                 {!collapsed && <span>{item.label}</span>}
                 {!collapsed && item.badge !== undefined && item.badge > 0 && (
-                  <span className="ml-auto text-[10px] font-bold bg-red-100 text-red-700 px-1.5 py-0.5 rounded-full">
+                  <span className="ml-auto text-[10px] font-bold bg-red-100 text-red-700 px-1.5 py-0.5 rounded-full shadow-xs">
                     {item.badge}
                   </span>
                 )}
@@ -165,13 +171,20 @@ export default function AuthoritySidebar() {
                 key={item.href}
                 href={item.href}
                 title={item.label}
-                className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors mb-0.5 ${
+                className={`relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 mb-0.5 ${
                   active
-                    ? 'bg-blue-50 text-blue-700 border border-blue-100'
+                    ? 'bg-blue-50 text-blue-700 font-semibold border border-blue-100/80 shadow-xs'
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent'
                 }`}
               >
-                <item.icon className={`w-4 h-4 shrink-0 ${active ? 'text-blue-600' : ''}`} />
+                {active && (
+                  <span className="absolute left-0 top-1.5 bottom-1.5 w-1 bg-blue-600 rounded-r-full" />
+                )}
+                <item.icon
+                  className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                    active ? 'text-blue-600 scale-105' : 'text-slate-400 group-hover:text-slate-600'
+                  }`}
+                />
                 {!collapsed && <span>{item.label}</span>}
               </Link>
             );
@@ -188,13 +201,18 @@ export default function AuthoritySidebar() {
               key={item.href}
               href={item.href}
               title={item.label}
-              className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                 active
-                  ? 'bg-blue-50 text-blue-700 border border-blue-100'
+                  ? 'bg-blue-50 text-blue-700 font-semibold border border-blue-100/80 shadow-xs'
                   : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent'
               }`}
             >
-              <item.icon className={`w-4 h-4 shrink-0 ${active ? 'text-blue-600' : ''}`} />
+              {active && (
+                <span className="absolute left-0 top-1.5 bottom-1.5 w-1 bg-blue-600 rounded-r-full" />
+              )}
+              <item.icon
+                className={`w-4 h-4 shrink-0 ${active ? 'text-blue-600 scale-105' : 'text-slate-400'}`}
+              />
               {!collapsed && <span>{item.label}</span>}
             </Link>
           );
@@ -204,7 +222,7 @@ export default function AuthoritySidebar() {
         {!collapsed && (
           <div className="mx-2 mt-2 p-3 rounded-xl bg-slate-50 border border-slate-100">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 text-white text-xs font-bold shrink-0">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 text-white text-xs font-bold shrink-0 shadow-xs">
                 {userName.charAt(0).toUpperCase()}
               </div>
               <div className="min-w-0 flex-1">
@@ -213,8 +231,8 @@ export default function AuthoritySidebar() {
               </div>
             </div>
             {jurisdiction && (
-              <p className="text-[10px] text-slate-400 mt-1.5 truncate">
-                <Radio className="w-3 h-3 inline mr-1" />
+              <p className="text-[10px] text-slate-500 mt-1.5 truncate flex items-center gap-1 font-medium">
+                <Radio className="w-3 h-3 text-blue-500 shrink-0" />
                 {jurisdiction}
               </p>
             )}
@@ -225,7 +243,7 @@ export default function AuthoritySidebar() {
         <button
           onClick={handleLogout}
           title="Log out"
-          className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors w-full mt-1"
+          className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors duration-150 w-full mt-1"
         >
           <LogOut className="w-4 h-4 shrink-0" />
           {!collapsed && <span>Log Out</span>}
@@ -235,12 +253,12 @@ export default function AuthoritySidebar() {
       {/* Collapse toggle */}
       <button
         onClick={() => setCollapsed(!collapsed)}
-        className="absolute -right-3 top-20 p-1 bg-white border border-slate-200 rounded-full shadow-sm hover:bg-slate-50 transition-colors z-10"
+        className="absolute -right-3 top-20 p-1 bg-white border border-slate-200 rounded-full shadow-xs hover:bg-slate-50 hover:border-slate-300 transition-all duration-200 z-10"
       >
         {collapsed ? (
-          <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+          <ChevronRight className="w-3.5 h-3.5 text-slate-500" />
         ) : (
-          <ChevronLeft className="w-3.5 h-3.5 text-slate-400" />
+          <ChevronLeft className="w-3.5 h-3.5 text-slate-500" />
         )}
       </button>
     </aside>

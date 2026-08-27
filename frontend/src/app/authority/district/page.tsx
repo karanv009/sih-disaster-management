@@ -122,7 +122,7 @@ function DistrictOperationsContent() {
 
   const activeIncidents = incidents.filter((i) => i.status !== 'resolved' && i.status !== 'closed');
   const criticalIncidents = activeIncidents.filter((i) => i.severity === 'critical');
-  const activeTeams = teams.filter((t) => t.status === 'active');
+  const activeTeams = teams.filter((t) => t.status === 'available' || t.status === 'busy');
 
   return (
     <div className="flex flex-col min-h-screen bg-slate-50">
@@ -349,10 +349,10 @@ function DistrictOperationsContent() {
                         <span className="text-xs font-bold text-slate-900">{team.name}</span>
                         <span
                           className={`text-[10px] font-bold px-2 py-0.5 rounded-full capitalize ${
-                            team.status === 'active'
+                            team.status === 'available'
                               ? 'bg-emerald-100 text-emerald-700'
-                              : team.status === 'deployed'
-                              ? 'bg-blue-100 text-blue-700'
+                              : team.status === 'busy'
+                              ? 'bg-orange-100 text-orange-700'
                               : 'bg-slate-200 text-slate-600'
                           }`}
                         >
@@ -360,9 +360,9 @@ function DistrictOperationsContent() {
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-500 mt-1 capitalize">Specialty: {team.type}</p>
-                      {team.contactPhone && (
+                      {typeof team.leader === 'object' && (team.leader as any)?.phone && (
                         <p className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1">
-                          <Phone className="w-3 h-3 text-slate-400" /> {team.contactPhone}
+                          <Phone className="w-3 h-3 text-slate-400" /> {(team.leader as any).phone}
                         </p>
                       )}
                     </div>

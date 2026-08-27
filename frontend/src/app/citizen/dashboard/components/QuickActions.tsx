@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertTriangle, MapPin, Siren, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
+import { AlertTriangle, MapPin, Siren, Loader2, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react';
 import { fetchFromApi } from '@/lib/api';
+import PulsingDot from '@/components/ui/PulsingDot';
 
 interface QuickActionsProps {
   onToggleReliefCamps?: () => void;
@@ -33,8 +34,6 @@ export default function QuickActions({ onToggleReliefCamps, onSOSSuccess }: Quic
         const { longitude, latitude } = position.coords;
 
         try {
-          console.log('🚨 Broadcasting Emergency SOS with coordinates:', [longitude, latitude]);
-
           const response = await fetchFromApi('/incidents/sos', {
             method: 'POST',
             body: JSON.stringify({
@@ -42,8 +41,6 @@ export default function QuickActions({ onToggleReliefCamps, onSOSSuccess }: Quic
               type: 'other',
             }),
           });
-
-          console.log('📥 SOS Response:', response);
 
           if (response.success) {
             setSosStatus({
@@ -60,7 +57,7 @@ export default function QuickActions({ onToggleReliefCamps, onSOSSuccess }: Quic
             });
           }
         } catch (err) {
-          console.error('❌ SOS error:', err);
+          console.error('SOS error:', err);
           setSosStatus({
             type: 'error',
             message: err instanceof Error ? err.message : 'Error sending SOS signal.',
@@ -91,15 +88,15 @@ export default function QuickActions({ onToggleReliefCamps, onSOSSuccess }: Quic
   return (
     <section>
       <div className="mb-4">
-        <h3 className="text-lg font-bold">Quick Actions</h3>
+        <h3 className="text-lg font-bold text-slate-900">Quick Actions</h3>
         <p className="text-sm text-slate-500">
-          Get immediate access to important emergency actions.
+          Immediate access to essential emergency and disaster services.
         </p>
       </div>
 
       {sosStatus && (
         <div
-          className={`mb-4 flex items-center gap-2.5 rounded-2xl border p-4 text-xs font-medium ${
+          className={`mb-4 flex items-center gap-2.5 rounded-2xl border p-4 text-xs font-medium animate-fade-in ${
             sosStatus.type === 'success'
               ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
               : 'border-red-200 bg-red-50 text-red-800'
@@ -110,11 +107,11 @@ export default function QuickActions({ onToggleReliefCamps, onSOSSuccess }: Quic
           ) : (
             <AlertCircle className="h-5 w-5 shrink-0 text-red-600" />
           )}
-          <div className="flex-1">{sosStatus.message}</div>
+          <div className="flex-1 font-medium">{sosStatus.message}</div>
           <button
             type="button"
             onClick={() => setSosStatus(null)}
-            className="text-xs font-bold underline opacity-70 hover:opacity-100"
+            className="text-xs font-bold underline opacity-70 hover:opacity-100 transition-opacity"
           >
             Dismiss
           </button>
@@ -122,17 +119,15 @@ export default function QuickActions({ onToggleReliefCamps, onSOSSuccess }: Quic
       )}
 
       <div className="grid gap-4 md:grid-cols-3">
-        {/* Report */}
+        {/* Report Incident */}
         <button
           type="button"
           onClick={() => {
-            document
-              .getElementById('report-incident')
-              ?.scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('report-incident')?.scrollIntoView({ behavior: 'smooth' });
           }}
-          className="group rounded-2xl border border-red-200 bg-red-50 p-6 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+          className="group rounded-2xl border border-red-200/80 bg-red-50/50 p-6 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-red-300 active:scale-[0.99]"
         >
-          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-red-100 text-red-600">
+          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-red-100 text-red-600 transition-transform duration-200 group-hover:scale-105">
             <AlertTriangle className="h-6 w-6" />
           </div>
 
@@ -142,24 +137,30 @@ export default function QuickActions({ onToggleReliefCamps, onSOSSuccess }: Quic
             Report a disaster or emergency with location and severity details.
           </p>
 
-          <span className="mt-4 inline-block text-sm font-semibold text-red-600">
-            Report now →
+          <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-red-600 transition-transform duration-200 group-hover:translate-x-0.5">
+            Report now <ArrowRight className="w-4 h-4" />
           </span>
         </button>
 
-        {/* SOS */}
+        {/* SOS Alert */}
         <button
           type="button"
           disabled={isSendingSOS}
           onClick={handleSendSOS}
-          className="group rounded-2xl border border-orange-200 bg-orange-50 p-6 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-lg disabled:opacity-60"
+          className="group relative rounded-2xl border border-orange-200/90 bg-orange-50/60 p-6 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-orange-300 active:scale-[0.99] disabled:opacity-60 overflow-hidden"
         >
-          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
-            {isSendingSOS ? (
-              <Loader2 className="h-6 w-6 animate-spin text-orange-600" />
-            ) : (
-              <Siren className="h-6 w-6" />
-            )}
+          <div className="mb-4 flex items-center justify-between">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-100 text-orange-600 transition-transform duration-200 group-hover:scale-105 shadow-xs">
+              {isSendingSOS ? (
+                <Loader2 className="h-6 w-6 animate-spin text-orange-600" />
+              ) : (
+                <Siren className="h-6 w-6" />
+              )}
+            </div>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700 border border-red-200">
+              <PulsingDot variant="critical" size="sm" />
+              Emergency
+            </span>
           </div>
 
           <h4 className="font-bold text-slate-900">
@@ -170,12 +171,12 @@ export default function QuickActions({ onToggleReliefCamps, onSOSSuccess }: Quic
             Send an emergency alert with your current location in a single tap.
           </p>
 
-          <span className="mt-4 inline-block text-sm font-semibold text-orange-600">
-            {isSendingSOS ? 'Locating & Dispatching...' : 'Send SOS →'}
+          <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-orange-600 transition-transform duration-200 group-hover:translate-x-0.5">
+            {isSendingSOS ? 'Locating & Dispatching...' : 'Send SOS'} <ArrowRight className="w-4 h-4" />
           </span>
         </button>
 
-        {/* Relief camps */}
+        {/* Relief Camps */}
         <button
           type="button"
           onClick={() => {
@@ -183,14 +184,12 @@ export default function QuickActions({ onToggleReliefCamps, onSOSSuccess }: Quic
               onToggleReliefCamps();
             }
             setTimeout(() => {
-              document
-                .getElementById('relief-camps')
-                ?.scrollIntoView({ behavior: 'smooth' });
+              document.getElementById('relief-camps')?.scrollIntoView({ behavior: 'smooth' });
             }, 50);
           }}
-          className="group rounded-2xl border border-blue-200 bg-blue-50 p-6 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+          className="group rounded-2xl border border-blue-200/80 bg-blue-50/50 p-6 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-blue-300 active:scale-[0.99]"
         >
-          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
+          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-blue-600 transition-transform duration-200 group-hover:scale-105">
             <MapPin className="h-6 w-6" />
           </div>
 
@@ -200,8 +199,8 @@ export default function QuickActions({ onToggleReliefCamps, onSOSSuccess }: Quic
             Find nearby shelters and relief camps based on your location.
           </p>
 
-          <span className="mt-4 inline-block text-sm font-semibold text-blue-600">
-            Find nearby →
+          <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-blue-600 transition-transform duration-200 group-hover:translate-x-0.5">
+            Find nearby <ArrowRight className="w-4 h-4" />
           </span>
         </button>
       </div>
