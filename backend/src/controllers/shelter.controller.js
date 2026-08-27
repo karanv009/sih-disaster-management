@@ -4,7 +4,15 @@ const Shelter = require("../models/shelter.model");
 // @route  POST /api/shelters
 const createShelter = async (req, res) => {
   try {
-    const { name, address, state, district, capacity, contactNumber, coordinates } = req.body;
+    let { name, address, state, district, capacity, contactNumber, coordinates } = req.body;
+
+    if (typeof coordinates === "string") {
+      try {
+        coordinates = JSON.parse(coordinates);
+      } catch (e) {
+        return res.status(400).json({ success: false, message: "coordinates must be a valid JSON array" });
+      }
+    }
 
     if (!name || !address || !state || !district || !coordinates) {
       return res.status(400).json({

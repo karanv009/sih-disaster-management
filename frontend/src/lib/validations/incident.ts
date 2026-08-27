@@ -24,7 +24,6 @@ export const incidentSchema = z.object({
     'low',
     'medium',
     'high',
-    'critical',
   ]),
 
   state: z

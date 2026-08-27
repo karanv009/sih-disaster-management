@@ -1,54 +1,84 @@
 'use client';
 
+import { useState } from 'react';
+import DashboardHeader from './components/DashboardHeader';
 import QuickActions from './components/QuickActions';
+import IncidentSummary from './components/IncidentSummary';
+import EmergencyAlerts from './components/EmergencyAlerts';
 import ReportIncident from './components/ReportIncident';
+import MyIncidents, { IncidentItem } from './components/MyIncidents';
+import ReliefCamps from './components/ReliefCamps';
+import CommunityHelp from './components/CommunityHelp';
+import EmergencyContacts from './components/EmergencyContacts';
+import ProfileCard from './components/ProfileCard';
 
 export default function CitizenDashboard() {
+  const [incidentsList, setIncidentsList] = useState<IncidentItem[]>([]);
+  const [incidentRefreshKey, setIncidentRefreshKey] = useState(0);
+  const [showReliefCamps, setShowReliefCamps] = useState(true);
+
+  const handleIncidentReported = () => {
+    setIncidentRefreshKey((prev) => prev + 1);
+  };
+
+  const handleToggleReliefCamps = () => {
+    setShowReliefCamps(true);
+  };
+
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900">
-
-      {/* Header */}
-      <header className="border-b border-slate-200 bg-white/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <div>
-            <h1 className="text-xl font-bold">Citizen Dashboard</h1>
-            <p className="text-sm text-slate-500">
-              Smart disaster response portal
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-100 font-semibold text-emerald-700">
-              C
-            </div>
-          </div>
-        </div>
-      </header>
+    <main className="min-h-screen bg-slate-50 text-slate-900 pb-20">
+      {/* 1. Header with Identity & Logout */}
+      <DashboardHeader />
 
       <div className="mx-auto max-w-7xl space-y-8 px-6 py-8">
-
-        {/* Welcome */}
+        {/* Welcome Section */}
         <section>
-          <p className="text-sm font-medium text-emerald-600">
-            CITIZEN PORTAL
+          <p className="text-xs font-bold uppercase tracking-[0.15em] text-emerald-600">
+            CITIZEN RESPONSE PORTAL
           </p>
 
-          <h2 className="mt-1 text-3xl font-black tracking-tight">
-            Welcome back
+          <h2 className="mt-1 text-3xl font-black tracking-tight text-slate-900">
+            Civic Emergency & Disaster Hub
           </h2>
 
-          <p className="mt-2 max-w-2xl text-slate-600">
-            Report emergencies, track your incidents, find nearby relief
-            facilities, and receive important alerts.
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
+            Report local incidents, broadcast emergency SOS signals, track relief status,
+            and connect with mutual aid networks across your district.
           </p>
         </section>
 
-        {/* Quick Actions */}
-        <QuickActions />
+        {/* 2. Quick Actions */}
+        <QuickActions
+          onToggleReliefCamps={handleToggleReliefCamps}
+          onSOSSuccess={handleIncidentReported}
+        />
 
-        {/* Report Incident */}
-        <ReportIncident />
+        {/* 3. Live Incident Triage Summary Counters */}
+        <IncidentSummary incidents={incidentsList} refreshKey={incidentRefreshKey} />
 
+        {/* 4. Live Emergency Warnings & Broadcasts */}
+        <EmergencyAlerts />
+
+        {/* 5. Incident Reporting Form */}
+        <ReportIncident onIncidentReported={handleIncidentReported} />
+
+        {/* 6. My Submitted Incidents & Live Tracking */}
+        <MyIncidents
+          refreshKey={incidentRefreshKey}
+          onDataLoaded={setIncidentsList}
+        />
+
+        {/* 7. Relief Camps & Shelters */}
+        {showReliefCamps && <ReliefCamps />}
+
+        {/* 8. Community Aid & Help Board */}
+        <CommunityHelp />
+
+        {/* 9. Instant Dispatch Helplines */}
+        <EmergencyContacts />
+
+        {/* 10. Citizen Profile Management */}
+        <ProfileCard />
       </div>
     </main>
   );

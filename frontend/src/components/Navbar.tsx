@@ -2,194 +2,250 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Shield, Menu, X, AlertTriangle, UserCheck, ShieldAlert, UserPlus } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+
+import {
+  Menu,
+  X,
+  AlertTriangle,
+  UserCheck,
+  ShieldAlert,
+  UserPlus,
+  Home,
+  Info,
+  Sparkles,
+  Workflow,
+  TriangleAlert,
+} from 'lucide-react';
+
+import Dock from '@/components/Dock';
 
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const toggleMobileMenu = () => {
-    setMobileMenuOpen((prev) => !prev);
-  };
+  const router = useRouter();
 
   const closeMobileMenu = () => {
     setMobileMenuOpen(false);
   };
 
+  const navigateToSection = (path: string) => {
+    closeMobileMenu();
+    router.push(path);
+  };
+
+  const dockItems = [
+    {
+      icon: <Home size={17} className="text-blue-600" />,
+      label: 'Home',
+      onClick: () => navigateToSection('/'),
+    },
+    {
+      icon: <Info size={17} className="text-blue-600" />,
+      label: 'About',
+      onClick: () => navigateToSection('/#about'),
+    },
+    {
+      icon: <Sparkles size={17} className="text-indigo-600" />,
+      label: 'Features',
+      onClick: () => navigateToSection('/#features'),
+    },
+    {
+      icon: <Workflow size={17} className="text-emerald-600" />,
+      label: 'How It Works',
+      onClick: () =>
+        navigateToSection('/#how-it-works'),
+    },
+    {
+      icon: (
+        <TriangleAlert
+          size={17}
+          className="text-red-600"
+        />
+      ),
+      label: 'Disaster Types',
+      onClick: () =>
+        navigateToSection('/#disaster-types'),
+    },
+  ];
+
   return (
-    <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80 transition-all shadow-sm">
-      {/* Top Emergency System Alert Banner */}
-      <div className="bg-gradient-to-r from-blue-50/80 via-slate-50 to-red-50/80 border-b border-slate-200 text-xs py-1.5 px-4 text-slate-700">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
+    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur-md">
+
+      {/* Emergency bar */}
+      <div className="border-b border-slate-200 bg-gradient-to-r from-blue-50/80 via-slate-50 to-red-50/80 px-4 py-1.5 text-xs text-slate-700">
+        <div className="mx-auto flex max-w-7xl items-center justify-between">
+
           <div className="flex items-center space-x-2">
-            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-700 border border-amber-500/25">
+            <span className="inline-flex items-center rounded border border-amber-500/25 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">
               NATIONAL EMERGENCY NETWORK
             </span>
-            <span className="hidden sm:inline text-slate-300">|</span>
-            <span className="hidden sm:inline font-medium text-slate-600">
+
+            <span className="hidden text-slate-300 sm:inline">
+              |
+            </span>
+
+            <span className="hidden font-medium text-slate-600 sm:inline">
               Detect. Respond. Protect.
             </span>
           </div>
-          <div className="flex items-center space-x-4">
-            <span className="flex items-center text-red-400 font-semibold space-x-1">
-              <AlertTriangle className="w-3.5 h-3.5 animate-pulse" />
-              <span>Emergency Hotline: 112 / 108</span>
-            </span>
-          </div>
+
+          <span className="flex items-center space-x-1 font-semibold text-red-400">
+            <AlertTriangle className="h-3.5 w-3.5 animate-pulse" />
+            <span>Emergency Hotline: 112 / 108</span>
+          </span>
+
         </div>
       </div>
 
-      {/* Main Navbar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo / Brand */}
+      {/* Main navbar */}
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="relative flex h-16 items-center justify-between">
+
+          {/* Logo */}
           <Link
             href="/"
-            className="flex items-center space-x-3 group"
             onClick={closeMobileMenu}
+            className="group flex shrink-0 items-center space-x-3"
           >
-            <div className="p-2 rounded-lg bg-blue-600/20 border border-blue-500/40 text-blue-400 group-hover:bg-blue-600/30 transition">
-              <Shield className="w-6 h-6 text-blue-400" />
+            <div className="flex items-center justify-center rounded-lg border border-blue-500/30 bg-blue-600/10 p-1.5 transition group-hover:bg-blue-600/20">
+              <img
+                src="/pictures/india-map-logo.png"
+                alt="India map logo"
+                className="h-7 w-7 object-contain"
+              />
             </div>
+
             <div>
-              <div className="flex items-center space-x-1.5">
-                <span className="font-extrabold text-xl tracking-tight text-slate-900 font-mono">
-                  ResQ<span className="text-blue-600">tech</span>
-                </span>
-                <span className="px-1.5 py-0.5 text-[9px] font-bold tracking-wider rounded bg-slate-100 text-blue-600 border border-slate-200">
-                  SIH PHASE-1
-                </span>
+              <div className="font-mono text-xl font-extrabold tracking-tight text-slate-900">
+                ResQ<span className="text-blue-600">tech</span>
               </div>
-              <p className="text-[10px] text-slate-500 leading-none tracking-wide">
+
+              <p className="text-[10px] leading-none tracking-wide text-slate-500">
                 Smart Disaster Management
               </p>
             </div>
           </Link>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center space-x-6 text-sm font-medium text-slate-600">
-            <Link href="/" className="relative py-1 hover:text-blue-600 transition-colors duration-200 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-blue-600 after:transition-all after:duration-200 hover:after:w-full">
-              Home
-            </Link>
-            <Link href="#about" className="relative py-1 hover:text-blue-600 transition-colors duration-200 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-blue-600 after:transition-all after:duration-200 hover:after:w-full">
-              About
-            </Link>
-            <Link href="#features" className="relative py-1 hover:text-blue-600 transition-colors duration-200 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-blue-600 after:transition-all after:duration-200 hover:after:w-full">
-              Features
-            </Link>
-            <Link href="#how-it-works" className="relative py-1 hover:text-blue-600 transition-colors duration-200 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-blue-600 after:transition-all after:duration-200 hover:after:w-full">
-              How It Works
-            </Link>
-            <Link href="#disaster-types" className="relative py-1 hover:text-blue-600 transition-colors duration-200 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-blue-600 after:transition-all after:duration-200 hover:after:w-full">
-              Disaster Types
-            </Link>
-          </nav>
+          {/* Desktop Dock */}
+          <div className="relative hidden h-16 flex-1 items-center justify-center md:flex">
+            <Dock
+              items={dockItems}
+              panelHeight={50}
+              baseItemSize={36}
+              magnification={52}
+              distance={135}
+              dockHeight={64}
+            />
+          </div>
 
-          {/* Login & Register Actions */}
-          <div className="hidden md:flex items-center space-x-2.5">
+          {/* Desktop actions */}
+          <div className="hidden shrink-0 items-center space-x-2 md:flex">
+
             <Link
               href="/citizen/login"
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 hover:border-slate-300 hover:shadow-md transition-all duration-200 active:scale-95 shadow-sm"
+              className="inline-flex items-center space-x-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 hover:shadow-md"
             >
-              <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
+              <UserCheck className="h-3.5 w-3.5 text-emerald-600" />
               <span>Citizen Login</span>
             </Link>
+
             <Link
               href="/authority/login"
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/20 hover:shadow-lg hover:shadow-blue-600/30 transition-all duration-200 active:scale-95"
+              className="inline-flex items-center space-x-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-700"
             >
-              <ShieldAlert className="w-3.5 h-3.5 text-blue-100" />
+              <ShieldAlert className="h-3.5 w-3.5" />
               <span>Authority Login</span>
             </Link>
+
             <Link
               href="/citizen/register"
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 hover:border-emerald-300 hover:shadow-md transition-all duration-200 active:scale-95 shadow-sm"
+              className="inline-flex items-center space-x-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 shadow-sm transition hover:bg-emerald-100"
             >
-              <UserPlus className="w-3.5 h-3.5 text-emerald-600" />
+              <UserPlus className="h-3.5 w-3.5 text-emerald-600" />
               <span>Register</span>
             </Link>
+
+            <div className="mx-1 h-7 w-px bg-slate-200" />
+
+            <img
+              src="/pictures/emblem-of-india.svg"
+              alt="Emblem of India"
+              className="h-10 w-auto max-w-[32px] object-contain drop-shadow-sm"
+            />
           </div>
 
-
-          {/* Mobile menu button */}
-          <div className="flex md:hidden">
-            <button
-              onClick={toggleMobileMenu}
-              type="button"
-              className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 focus:outline-none"
-              aria-label="Toggle Navigation Menu"
-            >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
+          {/* Mobile button */}
+          <button
+            type="button"
+            onClick={() =>
+              setMobileMenuOpen((prev) => !prev)
+            }
+            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 md:hidden"
+            aria-label="Toggle Navigation Menu"
+          >
+            {mobileMenuOpen ? (
+              <X className="h-6 w-6" />
+            ) : (
+              <Menu className="h-6 w-6" />
+            )}
+          </button>
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-white border-b border-slate-200 px-4 pt-3 pb-6 space-y-4 shadow-lg">
+        <div className="space-y-4 border-b border-slate-200 bg-white px-4 pb-6 pt-3 shadow-lg md:hidden">
+
           <div className="flex flex-col space-y-2 text-sm font-medium text-slate-600">
-            <Link
-              href="/"
-              onClick={closeMobileMenu}
-              className="px-3 py-2 rounded-lg hover:bg-slate-50 hover:text-slate-900 transition"
-            >
+
+            <Link href="/" onClick={closeMobileMenu} className="rounded-lg px-3 py-2 hover:bg-slate-50">
               Home
             </Link>
-            <Link
-              href="#about"
-              onClick={closeMobileMenu}
-              className="px-3 py-2 rounded-lg hover:bg-slate-50 hover:text-slate-900 transition"
-            >
+
+            <Link href="/#about" onClick={closeMobileMenu} className="rounded-lg px-3 py-2 hover:bg-slate-50">
               About
             </Link>
-            <Link
-              href="#features"
-              onClick={closeMobileMenu}
-              className="px-3 py-2 rounded-lg hover:bg-slate-50 hover:text-slate-900 transition"
-            >
+
+            <Link href="/#features" onClick={closeMobileMenu} className="rounded-lg px-3 py-2 hover:bg-slate-50">
               Features
             </Link>
-            <Link
-              href="#how-it-works"
-              onClick={closeMobileMenu}
-              className="px-3 py-2 rounded-lg hover:bg-slate-50 hover:text-slate-900 transition"
-            >
+
+            <Link href="/#how-it-works" onClick={closeMobileMenu} className="rounded-lg px-3 py-2 hover:bg-slate-50">
               How It Works
             </Link>
-            <Link
-              href="#disaster-types"
-              onClick={closeMobileMenu}
-              className="px-3 py-2 rounded-lg hover:bg-slate-50 hover:text-slate-900 transition"
-            >
+
+            <Link href="/#disaster-types" onClick={closeMobileMenu} className="rounded-lg px-3 py-2 hover:bg-slate-50">
               Disaster Types
             </Link>
+
           </div>
 
-          <div className="pt-3 border-t border-slate-200 grid grid-cols-1 gap-2">
+          <div className="grid gap-2 border-t border-slate-200 pt-3">
+
             <Link
               href="/citizen/login"
               onClick={closeMobileMenu}
-              className="flex items-center justify-center space-x-2 px-4 py-2.5 text-xs font-semibold rounded-lg bg-white text-emerald-600 border border-slate-200 shadow-sm"
+              className="flex justify-center rounded-lg border border-slate-200 px-4 py-2.5 text-xs font-semibold text-emerald-600"
             >
-              <UserCheck className="w-4 h-4" />
-              <span>Citizen Login</span>
+              Citizen Login
             </Link>
+
             <Link
               href="/authority/login"
               onClick={closeMobileMenu}
-              className="flex items-center justify-center space-x-2 px-4 py-2.5 text-xs font-semibold rounded-lg bg-blue-600 text-white shadow-md shadow-blue-600/10"
+              className="flex justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white"
             >
-              <ShieldAlert className="w-4 h-4" />
-              <span>Authority Login</span>
+              Authority Login
             </Link>
+
             <Link
               href="/citizen/register"
               onClick={closeMobileMenu}
-              className="flex items-center justify-center space-x-2 px-4 py-2.5 text-xs font-semibold rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm"
+              className="flex justify-center rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-700"
             >
-              <UserPlus className="w-4 h-4 text-emerald-600" />
-              <span>Create Account / Register</span>
+              Create Account / Register
             </Link>
+
           </div>
         </div>
       )}

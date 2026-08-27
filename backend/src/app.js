@@ -17,6 +17,14 @@ app.use("/api/alerts", alertRoutes);
 app.use("/api/shelters", shelterRouter);
 app.use("/api/help-posts", helpPostRouter);
 
+const teamRoutes = require("./routes/responseteam.route.js");
+const dispatchRoutes = require("./routes/dispatch.route.js");
+const dashboardRoutes = require("./routes/dashboard.route.js");
+
+app.use("/api/teams", teamRoutes);
+app.use("/api/dispatches", dispatchRoutes);
+app.use("/api/dashboard", dashboardRoutes);
+
 app.get("/",(req,res)=>{
     res.send("server is running");
 })

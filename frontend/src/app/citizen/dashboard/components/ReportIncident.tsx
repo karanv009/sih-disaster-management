@@ -24,7 +24,11 @@ const LocationMap = dynamic(
   }
 );
 
-export default function ReportIncident() {
+interface ReportIncidentProps {
+  onIncidentReported?: () => void;
+}
+
+export default function ReportIncident({ onIncidentReported }: ReportIncidentProps) {
   const [location, setLocation] = useState<{
     latitude: number;
     longitude: number;
@@ -32,10 +36,12 @@ export default function ReportIncident() {
   } | null>(null);
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm<IncidentFormData>({
     resolver: zodResolver(incidentSchema),
@@ -48,9 +54,6 @@ export default function ReportIncident() {
       district: '',
     },
   });
-
-
-  /*helper function to get accuracy status based on the accuracy value*/
 
   const getAccuracyStatus = (accuracy: number) => {
     if (accuracy <= 30) {
@@ -72,6 +75,7 @@ export default function ReportIncident() {
       className: 'text-red-600 bg-red-50 border-red-200',
     };
   };
+
   const detectLocation = () => {
     if (!navigator.geolocation) {
       alert('Geolocation is not supported by this browser.');
@@ -90,6 +94,7 @@ export default function ReportIncident() {
       },
       (error) => {
         console.error(error);
+        alert('Could not detect location: ' + error.message);
       },
       {
         enableHighAccuracy: true,
@@ -105,50 +110,57 @@ export default function ReportIncident() {
       return;
     }
 
-    const payload = {
-      title: data.title,
-      description: data.description,
-      type: data.type,
-      severity: data.severity,
+    setIsSubmitting(true);
 
-      // Backend expects [longitude, latitude]
-      coordinates: [
-        location.longitude,
-        location.latitude,
-      ],
+    try {
+      const formData = new FormData();
+      formData.append('title', data.title);
+      formData.append('description', data.description);
+      formData.append('type', data.type);
+      formData.append('severity', data.severity || 'medium');
+      // Must be a JSON-stringified array string: [longitude, latitude]
+      formData.append('coordinates', JSON.stringify([location.longitude, location.latitude]));
+      formData.append('state', data.state);
+      formData.append('district', data.district);
 
-      state: data.state,
-      district: data.district,
-
-      // Later we'll connect address/photo
-      address: '',
-      mediaUrls: [],
-    };
-
-    console.log('🚀 Sending incident:', payload);
-
-    const response = await fetchFromApi(
-      '/api/incidents/report',
-      {
-        method: 'POST',
-        body: JSON.stringify(payload),
+      if (photo) {
+        formData.append('photo', photo);
       }
-    );
 
-    console.log('📥 Backend response:', response);
+      console.log('🚀 Submitting incident form data...');
 
-    if (!response.success) {
-      alert(
-        response.message ||
-        response.error ||
-        'Failed to report incident'
+      const response = await fetchFromApi(
+        '/incidents/report',
+        {
+          method: 'POST',
+          body: formData,
+        }
       );
-      return;
+
+      console.log('📥 Backend response:', response);
+
+      if (!response.success) {
+        alert(
+          response.message ||
+          response.error ||
+          'Failed to report incident'
+        );
+        return;
+      }
+
+      alert('Incident reported successfully!');
+      reset();
+      setPhoto(null);
+      setPhotoPreview(null);
+      if (onIncidentReported) {
+        onIncidentReported();
+      }
+    } catch (err) {
+      console.error('❌ Error reporting incident:', err);
+      alert(err instanceof Error ? err.message : 'Failed to submit report');
+    } finally {
+      setIsSubmitting(false);
     }
-
-    alert('Incident reported successfully!');
-
-    console.log('✅ Created incident:', response.data);
   };
 
 return (
@@ -320,7 +332,6 @@ return (
             <option value="low">Low</option>
             <option value="medium">Medium</option>
             <option value="high">High</option>
-            <option value="critical">Critical</option>
           </select>
 
           {errors.severity && (
@@ -370,6 +381,7 @@ return (
 
         {photoPreview && (
           <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={photoPreview}
               alt="Selected incident"
@@ -443,9 +455,17 @@ return (
       {/* Submit */}
       <button
         type="submit"
-        className="w-full rounded-xl bg-gradient-to-r from-red-500 to-red-600 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-red-500/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-red-500/30"
+        disabled={isSubmitting}
+        className="w-full rounded-xl bg-gradient-to-r from-red-500 to-red-600 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-red-500/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-red-500/30 disabled:opacity-50 flex items-center justify-center gap-2"
       >
-        Submit Incident Report
+        {isSubmitting ? (
+          <>
+            <span className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+            Submitting Incident Report...
+          </>
+        ) : (
+          'Submit Incident Report'
+        )}
       </button>
     </form>
   </section>

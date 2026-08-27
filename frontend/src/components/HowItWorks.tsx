@@ -1,102 +1,227 @@
-﻿import { MOCK_WORKFLOW_STEPS } from '@/data/mockData';
-import { ChevronRight, FileSpreadsheet, ShieldCheck, Cpu, Truck, CheckCircle2 } from 'lucide-react';
+﻿'use client';
+
+import { useState } from 'react';
+import { MOCK_WORKFLOW_STEPS } from '@/data/mockData';
+import {
+  ChevronRight,
+  FileSpreadsheet,
+  ShieldCheck,
+  Cpu,
+  Truck,
+  CheckCircle2,
+} from 'lucide-react';
+import PixelSwap from '@/components/Reactbits/PixelSwap';
 
 export default function HowItWorks() {
+  const [workflowHovered, setWorkflowHovered] = useState(false);
+
   const getStepIcon = (code: string) => {
     switch (code) {
       case 'REPORT':
-        return <FileSpreadsheet className="w-5 h-5 text-blue-600" />;
+        return (
+          <FileSpreadsheet className="h-5 w-5 text-blue-600" />
+        );
+
       case 'VERIFY':
-        return <ShieldCheck className="w-5 h-5 text-amber-600" />;
+        return (
+          <ShieldCheck className="h-5 w-5 text-amber-600" />
+        );
+
       case 'ANALYZE':
-        return <Cpu className="w-5 h-5 text-indigo-600" />;
+        return (
+          <Cpu className="h-5 w-5 text-indigo-600" />
+        );
+
       case 'RESPOND':
-        return <Truck className="w-5 h-5 text-red-600" />;
+        return (
+          <Truck className="h-5 w-5 text-red-600" />
+        );
+
       case 'RESOLVE':
-        return <CheckCircle2 className="w-5 h-5 text-emerald-600" />;
+        return (
+          <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+        );
+
       default:
-        return <CheckCircle2 className="w-5 h-5 text-blue-600" />;
+        return (
+          <CheckCircle2 className="h-5 w-5 text-blue-600" />
+        );
     }
   };
 
   const stepDelayClass = (idx: number) => {
-    const delays = ['animation-delay-100', 'animation-delay-200', 'animation-delay-300', 'animation-delay-400', 'animation-delay-500'];
+    const delays = [
+      'animation-delay-100',
+      'animation-delay-200',
+      'animation-delay-300',
+      'animation-delay-400',
+      'animation-delay-500',
+    ];
+
     return delays[idx] ?? '';
   };
 
   return (
-    <section id="how-it-works" className="bg-white py-20 border-b border-slate-200 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-xs font-mono text-emerald-600">
+    <section
+      id="how-it-works"
+      className="relative border-b border-slate-200 bg-white py-20"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
+        {/* =====================================================
+            SECTION HEADER
+        ====================================================== */}
+        <div className="mx-auto mb-16 max-w-3xl space-y-4 text-center">
+
+          <div className="inline-flex items-center space-x-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-mono text-xs text-emerald-600">
             <span>OPERATIONAL WORKFLOW</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+
+          <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
             How The Platform Operates
           </h2>
-          <p className="text-slate-600 text-base">
-            From initial citizen submission to final incident resolution — a streamlined 5-step lifecycle.
+
+          <p className="text-base text-slate-600">
+            From initial citizen submission to final incident resolution —
+            a streamlined 5-step lifecycle.
           </p>
         </div>
 
-        {/* Workflow Diagram Banner */}
-        <div className="animate-fade-in bg-slate-50 border border-slate-200 rounded-2xl p-6 lg:p-8 mb-12 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-4 font-mono text-xs font-bold text-slate-700 pb-6 border-b border-slate-200">
-            <span className="text-slate-500">INCIDENT LIFECYCLE PIPELINE</span>
-            <div className="flex items-center space-x-2 text-slate-500">
-              <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />
-              <span>Standard Operating Procedure (SOP)</span>
-            </div>
+        {/* =====================================================
+            WORKFLOW BANNER
+        ====================================================== */}
+        <div
+          className="animate-fade-in relative mb-12 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 shadow-sm"
+          onMouseEnter={() => setWorkflowHovered(true)}
+          onMouseLeave={() => setWorkflowHovered(false)}
+        >
+
+          {/* ==================================================
+              PIXELSWAP BACKGROUND
+          =================================================== */}
+          <div className="pointer-events-none absolute inset-0 z-0 opacity-[0.84]">
+
+            <PixelSwap
+              firstContent={
+                <div className="h-full w-full bg-gradient-to-br from-blue-500/30 via-sky-400/10 to-emerald-500/20" />
+              }
+              secondContent={
+                <div className="h-full w-full bg-gradient-to-br from-emerald-500/30 via-transparent to-blue-600/25" />
+              }
+              pixelSize={70}
+              gap={2}
+              pixelRadius={6}
+              pixelSpin={0}
+              pixelScale={0.72}
+              duration={1500}
+              pixelDuration={450}
+              pattern="diagonal"
+              randomness={0.12}
+              fade
+              trigger="manual"
+              active={workflowHovered}
+              aspectRatio="auto"
+              className="h-full w-full"
+            />
+
           </div>
 
-          {/* Timeline Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4 pt-6 relative">
-            {MOCK_WORKFLOW_STEPS.map((item, idx) => (
-              <div
-                key={item.code}
-                className={`animate-fade-in-up ${stepDelayClass(idx)} relative flex flex-col justify-between`}
-              >
-                <div>
-                  {/* Step Number */}
-                  <div className="mb-3">
-                    <span className="text-[10px] font-mono font-extrabold text-slate-400 tracking-widest">
-                      STEP {String(item.step).padStart(2, '0')}
-                    </span>
-                  </div>
+          {/* ==================================================
+              ACTUAL WORKFLOW CONTENT
+          =================================================== */}
+          <div className="relative z-10 p-6 lg:p-8">
 
-                  {/* Step Code Badge & Icon */}
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center space-x-2">
-                      <div className="p-2 rounded-lg bg-white border border-slate-200 shadow-sm">
-                        {getStepIcon(item.code)}
-                      </div>
-                      <span className="font-mono text-xs font-extrabold text-slate-800">
-                        {item.code}
+            {/* Workflow Header */}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 pb-6 font-mono text-xs font-bold text-slate-700">
+
+              <span className="text-slate-500">
+                INCIDENT LIFECYCLE PIPELINE
+              </span>
+
+              <div className="flex items-center space-x-2 text-slate-500">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-blue-600" />
+
+                <span>
+                  Standard Operating Procedure (SOP)
+                </span>
+              </div>
+
+            </div>
+
+            {/* ==================================================
+                TIMELINE GRID
+            =================================================== */}
+            <div className="relative grid grid-cols-1 gap-4 pt-6 md:grid-cols-5">
+
+              {MOCK_WORKFLOW_STEPS.map((item, idx) => (
+                <div
+                  key={item.code}
+                  className={`animate-fade-in-up ${stepDelayClass(
+                    idx
+                  )} relative flex flex-col justify-between`}
+                >
+
+                  <div>
+
+                    {/* Step Number */}
+                    <div className="mb-3">
+                      <span className="font-mono text-[10px] font-extrabold tracking-widest text-slate-400">
+                        STEP {String(item.step).padStart(2, '0')}
                       </span>
                     </div>
-                    {idx < MOCK_WORKFLOW_STEPS.length - 1 && (
-                      <ChevronRight className="hidden md:block w-5 h-5 text-slate-300" />
-                    )}
+
+                    {/* ==================================================
+                        STEP HEADER
+                    =================================================== */}
+                    <div className="mb-3 flex items-center justify-between">
+
+                      <div className="flex items-center space-x-2">
+
+                        {/* NORMAL ICON — NO PIXELSWAP HERE */}
+                        <div className="rounded-lg border border-slate-200 bg-white p-2 shadow-sm">
+                          {getStepIcon(item.code)}
+                        </div>
+
+                        {/* Step Code */}
+                        <span className="font-mono text-xs font-extrabold text-slate-800">
+                          {item.code}
+                        </span>
+
+                      </div>
+
+                      {/* Arrow */}
+                      {idx < MOCK_WORKFLOW_STEPS.length - 1 && (
+                        <ChevronRight className="hidden h-5 w-5 text-slate-300 md:block" />
+                      )}
+
+                    </div>
+
+                    {/* Title */}
+                    <h3 className="mb-1 text-sm font-bold text-slate-800">
+                      {item.step}. {item.title}
+                    </h3>
+
+                    {/* Description */}
+                    <p className="text-xs leading-relaxed text-slate-600">
+                      {item.description}
+                    </p>
+
                   </div>
 
-                  {/* Title & Description */}
-                  <h3 className="text-sm font-bold text-slate-800 mb-1">
-                    {item.step}. {item.title}
-                  </h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    {item.description}
-                  </p>
-                </div>
+                  {/* Tag */}
+                  <div className="mt-4 border-t border-slate-200/60 pt-3">
 
-                <div className="mt-4 pt-3 border-t border-slate-200/60">
-                  <span className="inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-white text-slate-600 border border-slate-200 shadow-sm">
-                    {item.tag}
-                  </span>
+                    <span className="inline-block rounded border border-slate-200 bg-white px-2 py-0.5 font-mono text-[10px] text-slate-600 shadow-sm">
+                      {item.tag}
+                    </span>
+
+                  </div>
+
                 </div>
-              </div>
-            ))}
+              ))}
+
+            </div>
+
           </div>
         </div>
 

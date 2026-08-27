@@ -21,7 +21,7 @@ export default function ErrorPage({
       </h1>
 
       <p className="mt-2 text-gray-600">
-        We couldn't process your request.
+        We couldn&apos;t process your request.
       </p>
 
       <button

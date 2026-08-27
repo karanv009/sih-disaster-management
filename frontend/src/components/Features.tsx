@@ -1,146 +1,197 @@
-import { MOCK_CORE_PILLARS, MOCK_PLATFORM_FEATURES } from '@/data/mockData';
-import { 
-  FileText, 
-  Activity, 
-  ShieldAlert, 
-  Radio, 
-  Send, 
-  MapPin, 
-  Cpu, 
-  BellRing, 
-  Users, 
-  BarChart3, 
-  ArrowRight 
+'use client';
+
+import {
+  MOCK_CORE_PILLARS,
+  MOCK_PLATFORM_FEATURES,
+} from '@/data/mockData';
+
+import {
+  FileText,
+  Activity,
+  ShieldAlert,
+  Radio,
+  Send,
+  MapPin,
+  Cpu,
+  BellRing,
+  Users,
+  BarChart3,
 } from 'lucide-react';
+
+import MagicBento from '@/components/MagicBento';
 
 export default function Features() {
   const getPillarIcon = (name: string) => {
     switch (name) {
       case 'FileText':
-        return <FileText className="w-6 h-6 text-blue-600" />;
+        return <FileText className="h-6 w-6 text-blue-600" />;
+
       case 'Activity':
-        return <Activity className="w-6 h-6 text-emerald-600" />;
+        return <Activity className="h-6 w-6 text-emerald-600" />;
+
       case 'ShieldAlert':
-        return <ShieldAlert className="w-6 h-6 text-amber-600" />;
+        return <ShieldAlert className="h-6 w-6 text-amber-600" />;
+
       case 'Radio':
-        return <Radio className="w-6 h-6 text-red-600" />;
+        return <Radio className="h-6 w-6 text-red-600" />;
+
       default:
-        return <Activity className="w-6 h-6 text-blue-600" />;
+        return <Activity className="h-6 w-6 text-blue-600" />;
     }
   };
 
   const getFeatureIcon = (name: string) => {
     switch (name) {
       case 'Send':
-        return <Send className="w-5 h-5 text-emerald-600" />;
+        return <Send className="h-5 w-5 text-emerald-600" />;
+
       case 'MapPin':
-        return <MapPin className="w-5 h-5 text-blue-600" />;
+        return <MapPin className="h-5 w-5 text-blue-600" />;
+
       case 'Cpu':
-        return <Cpu className="w-5 h-5 text-indigo-600" />;
+        return <Cpu className="h-5 w-5 text-indigo-600" />;
+
       case 'BellRing':
-        return <BellRing className="w-5 h-5 text-red-600" />;
+        return <BellRing className="h-5 w-5 text-red-600" />;
+
       case 'Users':
-        return <Users className="w-5 h-5 text-amber-600" />;
+        return <Users className="h-5 w-5 text-amber-600" />;
+
       case 'BarChart3':
-        return <BarChart3 className="w-5 h-5 text-sky-600" />;
+        return <BarChart3 className="h-5 w-5 text-sky-600" />;
+
       default:
-        return <Activity className="w-5 h-5 text-blue-400" />;
+        return <Activity className="h-5 w-5 text-blue-400" />;
     }
   };
 
+  // Convert existing platform feature data into the format
+  // expected by MagicBento.
+  const magicBentoCards = MOCK_PLATFORM_FEATURES.map((feature) => ({
+    color: '#ffffff',
+    title: feature.title,
+    description: feature.description,
+    label: feature.category,
+    category: feature.category,
+    icon: getFeatureIcon(feature.iconName),
+  }));
+
   return (
-    <section id="features" className="bg-slate-50 py-20 border-b border-slate-200 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Main Section Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-blue-100 border border-blue-200 text-xs font-mono text-blue-700">
+    <section
+      id="features"
+      className="relative border-b border-slate-200 bg-slate-50 py-20"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
+        {/* ==================================================
+            MAIN SECTION HEADER
+        =================================================== */}
+        <div className="mx-auto mb-16 max-w-3xl space-y-4 text-center">
+
+          <div className="inline-flex items-center space-x-2 rounded-full border border-blue-200 bg-blue-100 px-3 py-1 font-mono text-xs text-blue-700">
             <span>CORE PLATFORM FUNCTIONALITY</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+
+          <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
             One Platform. Complete Disaster Response.
           </h2>
-          <p className="text-slate-600 text-base">
-            Bridging the communication gap between citizens on the ground and disaster-management authorities in command centers.
+
+          <p className="text-base text-slate-600">
+            Bridging the communication gap between citizens on the ground
+            and disaster-management authorities in command centers.
           </p>
+
         </div>
 
-        {/* 4 Core Pillars Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-20">
+        {/* ==================================================
+            4 CORE PILLARS
+        =================================================== */}
+        <div className="mb-20 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+
           {MOCK_CORE_PILLARS.map((pillar) => (
             <div
               key={pillar.id}
-              className="group p-6 rounded-xl bg-white border border-slate-200 hover:border-slate-300 hover:-translate-y-1.5 hover:shadow-md transition-all duration-300 relative overflow-hidden"
+              className="
+                group
+                relative
+                overflow-hidden
+                rounded-xl
+                border
+                border-slate-200
+                bg-white
+                p-6
+                transition-all
+                duration-300
+                hover:-translate-y-1.5
+                hover:border-slate-300
+                hover:shadow-md
+              "
             >
-              <div className="flex items-center justify-between mb-4">
-                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 group-hover:border-slate-300 group-hover:scale-110 transition-all duration-200">
+              <div className="mb-4 flex items-center justify-between">
+
+                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 transition-all duration-200 group-hover:scale-110 group-hover:border-slate-300">
                   {getPillarIcon(pillar.iconName)}
                 </div>
-                <span className="font-mono text-2xl font-bold text-slate-300 group-hover:text-slate-400 transition-colors duration-200">
+
+                <span className="font-mono text-2xl font-bold text-slate-300 transition-colors duration-200 group-hover:text-slate-400">
                   {pillar.number}
                 </span>
+
               </div>
-              <h3 className="text-lg font-bold text-slate-900 mb-2">
+
+              <h3 className="mb-2 text-lg font-bold text-slate-900">
                 {pillar.title}
               </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
+
+              <p className="text-xs leading-relaxed text-slate-600">
                 {pillar.description}
               </p>
             </div>
           ))}
         </div>
 
+        {/* ==================================================
+            DETAILED PLATFORM CAPABILITIES HEADER
+        =================================================== */}
+        <div className="mb-12 border-t border-slate-200 pt-16">
 
-        {/* Detailed Platform Capabilities Header */}
-        <div className="border-t border-slate-200 pt-16 mb-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between">
+          <div className="flex flex-col justify-between md:flex-row md:items-end">
+
             <div>
-              <h3 className="text-2xl font-bold text-slate-900 tracking-tight">
+              <h3 className="text-2xl font-bold tracking-tight text-slate-900">
                 Platform Features & Technical Capabilities
               </h3>
-              <p className="text-sm text-slate-500 mt-1">
-                Built for high availability, low latency, and intuitive emergency coordination.
+
+              <p className="mt-1 text-sm text-slate-500">
+                Built for high availability, low latency, and intuitive
+                emergency coordination.
               </p>
             </div>
-            <span className="mt-4 md:mt-0 text-xs font-mono text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm">
+
+            <span className="mt-4 rounded-lg border border-slate-200 bg-slate-100 px-3 py-1.5 font-mono text-xs text-slate-600 shadow-sm md:mt-0">
               Scope: Phase 1 Frontend Structure
             </span>
           </div>
         </div>
 
-        {/* 6 Platform Features Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {MOCK_PLATFORM_FEATURES.map((feature) => (
-            <div
-              key={feature.id}
-              className="group p-6 rounded-xl bg-white border border-slate-200 hover:border-slate-300 hover:-translate-y-1 hover:shadow-md transition-all duration-300 flex flex-col justify-between shadow-sm"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 group-hover:scale-110 transition-transform duration-200">
-                    {getFeatureIcon(feature.iconName)}
-                  </div>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
-                    {feature.category}
-                  </span>
-                </div>
-                <h4 className="text-base font-bold text-slate-800 mb-2">
-                  {feature.title}
-                </h4>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  {feature.description}
-                </p>
-              </div>
-
-              <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] font-mono text-slate-500">
-                <span>Architecture Ready</span>
-                <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:translate-x-1 transition-transform duration-200" />
-              </div>
-            </div>
-          ))}
-        </div>
-
-
+        {/* ==================================================
+            6 PLATFORM FEATURE CARDS
+            MagicBento
+        =================================================== */}
+        <MagicBento
+          cards={magicBentoCards}
+          textAutoHide={false}
+          enableStars
+          enableSpotlight
+          enableBorderGlow
+          enableTilt
+          enableMagnetism
+          clickEffect
+          spotlightRadius={360}
+          particleCount={12}
+          glowColor="37, 99, 235"
+          disableAnimations={false}
+        />
       </div>
     </section>
   );
