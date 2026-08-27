@@ -14,6 +14,7 @@ import { LoadingState, ErrorState, EmptyState, SkeletonCard, SkeletonTable } fro
 import { fetchFromApi, API_ENDPOINTS } from '@/lib/api';
 import type { DashboardStats, Incident, ActivityLogEntry, IncidentType } from '@/types/authority';
 import PulsingDot from '@/components/ui/PulsingDot';
+import CommandMap from '@/components/authority/CommandMap';
 
 function formatRelativeTime(dateString?: string) {
   if (!dateString) return 'recently';
@@ -146,6 +147,24 @@ export default function AuthorityDashboardPage() {
                   />
                 </>
               )}
+            </div>
+
+            {/* Tactical Geospatial Command Map */}
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 transition-all duration-200 hover:border-slate-300">
+              <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                <div>
+                  <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-blue-600" />
+                    Operational Situation Map
+                  </h2>
+                  <p className="text-xs text-slate-500">Live geospatial telemetry across incidents, response squads, and shelters</p>
+                </div>
+              </div>
+              <CommandMap
+                scope="central"
+                incidents={incidents}
+                height="440px"
+              />
             </div>
 
             {/* Main Content Area */}

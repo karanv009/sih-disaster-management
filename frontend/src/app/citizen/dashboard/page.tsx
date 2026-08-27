@@ -5,6 +5,7 @@ import DashboardHeader from './components/DashboardHeader';
 import QuickActions from './components/QuickActions';
 import IncidentSummary from './components/IncidentSummary';
 import EmergencyAlerts from './components/EmergencyAlerts';
+import CitizenMap from '@/components/citizen/CitizenMap';
 import ReportIncident from './components/ReportIncident';
 import MyIncidents, { IncidentItem } from './components/MyIncidents';
 import ReliefCamps from './components/ReliefCamps';
@@ -59,25 +60,28 @@ export default function CitizenDashboard() {
         {/* 4. Live Emergency Warnings & Broadcasts */}
         <EmergencyAlerts />
 
-        {/* 5. Incident Reporting Form */}
+        {/* 5. Citizen Interactive Safety & Disaster Map */}
+        <CitizenMap />
+
+        {/* 6. Incident Reporting Form */}
         <ReportIncident onIncidentReported={handleIncidentReported} />
 
-        {/* 6. My Submitted Incidents & Live Tracking */}
+        {/* 7. My Submitted Incidents & Live Tracking */}
         <MyIncidents
           refreshKey={incidentRefreshKey}
           onDataLoaded={setIncidentsList}
         />
 
-        {/* 7. Relief Camps & Shelters */}
+        {/* 8. Relief Camps & Shelters */}
         {showReliefCamps && <ReliefCamps />}
 
-        {/* 8. Community Aid & Help Board */}
+        {/* 9. Community Aid & Help Board */}
         <CommunityHelp />
 
-        {/* 9. Instant Dispatch Helplines */}
+        {/* 10. Instant Dispatch Helplines */}
         <EmergencyContacts />
 
-        {/* 10. Citizen Profile Management */}
+        {/* 11. Citizen Profile Management */}
         <ProfileCard />
       </div>
     </main>
