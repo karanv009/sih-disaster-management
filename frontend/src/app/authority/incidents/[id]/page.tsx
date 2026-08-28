@@ -102,7 +102,7 @@ export default function IncidentDetailPage() {
           <div className="flex items-center gap-4">
             <button 
               onClick={() => router.push('/authority/incidents')}
-              className="p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-full transition-colors"
+              className="p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-full transition-colors active:scale-95"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
@@ -122,7 +122,7 @@ export default function IncidentDetailPage() {
               <button 
                 onClick={handleVerify}
                 disabled={isVerifying}
-                className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 disabled:opacity-50 transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 disabled:opacity-50 transition-all duration-180 hover:shadow-xs active:scale-95"
               >
                 <Shield className="w-4 h-4" />
                 {isVerifying ? 'Verifying...' : 'Verify Incident'}
@@ -131,7 +131,7 @@ export default function IncidentDetailPage() {
             
             {incident.status === 'verified' && (
               <Link href={`/authority/dispatches?incident=${incident._id}`}>
-                <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
+                <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-all duration-180 hover:shadow-xs active:scale-95">
                   <Send className="w-4 h-4" />
                   Dispatch Team
                 </button>
@@ -141,7 +141,7 @@ export default function IncidentDetailPage() {
         </div>
       </div>
 
-      <main className="flex-1 p-6">
+      <main className="flex-1 p-6 animate-fade-in">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
           
           {/* Left Column (60%) */}

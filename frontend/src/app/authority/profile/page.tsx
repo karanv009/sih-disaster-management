@@ -88,10 +88,12 @@ export default function AuthorityProfilePage() {
   const levelLabel = profile?.authorityLevel?.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) || 'Authority';
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <AuthorityHeader title="Profile & Settings" subtitle="Manage your authority account" />
+    <div className="flex flex-col min-h-screen bg-slate-50">
+      <AuthorityHeader />
 
-      <div className="p-6 max-w-4xl">
+      <div className="p-6 max-w-4xl mx-auto w-full space-y-6 animate-fade-in">
+        <h1 className="text-2xl font-bold text-slate-900">Authority Profile</h1>
+
         {loading ? (
           <LoadingState message="Loading profile..." />
         ) : error ? (
@@ -99,9 +101,9 @@ export default function AuthorityProfilePage() {
         ) : profile ? (
           <div className="space-y-6">
             {/* Profile Header Card */}
-            <div className="bg-white rounded-xl border border-slate-200 p-6">
+            <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs hover:border-slate-300 transition-all duration-200">
               <div className="flex items-start gap-5">
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-600 text-white text-2xl font-bold shrink-0">
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-600 text-white text-2xl font-bold shrink-0 shadow-xs">
                   {profile.name.charAt(0).toUpperCase()}
                 </div>
                 <div className="flex-1">
@@ -113,8 +115,8 @@ export default function AuthorityProfilePage() {
                 </div>
                 <button
                   onClick={() => setEditing(!editing)}
-                  className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
-                    editing ? 'bg-slate-100 text-slate-600' : 'bg-blue-50 text-blue-700 hover:bg-blue-100'
+                  className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-180 active:scale-95 ${
+                    editing ? 'bg-slate-100 text-slate-600 hover:bg-slate-200' : 'bg-blue-50 text-blue-700 hover:bg-blue-100'
                   }`}
                 >
                   {editing ? 'Cancel' : 'Edit Profile'}

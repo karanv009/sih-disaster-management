@@ -115,7 +115,7 @@ function DispatchContent() {
     <div className="flex flex-col h-full bg-slate-50 overflow-hidden relative">
       <AuthorityHeader title="Dispatch Management" subtitle="Coordinate and track response teams" />
 
-      <div className="p-6 flex-1 overflow-auto">
+      <div className="p-6 flex-1 overflow-auto animate-fade-in">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
           <div className="flex bg-slate-200 p-1 rounded-lg">
             <button
@@ -159,7 +159,7 @@ function DispatchContent() {
                 const team = typeof dispatch.team === 'object' ? dispatch.team : null;
                 
                 return (
-                  <div key={dispatch._id} className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                  <div key={dispatch._id} className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col hover:-translate-y-0.5 hover:shadow-md hover:border-slate-300 transition-all duration-200">
                     <div className="p-5 border-b border-slate-100 flex-1">
                       <div className="flex justify-between items-start mb-4">
                         <div className="flex flex-col gap-2">
@@ -205,10 +205,10 @@ function DispatchContent() {
                       </div>
                     </div>
                     <div className="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-between items-center">
-                      <button className="flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700">
+                      <button className="flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700 active:scale-95 transition-transform">
                         <Eye className="w-4 h-4" /> View Details
                       </button>
-                      <button className="flex items-center gap-1.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 px-3 py-1.5 rounded-md hover:bg-slate-50">
+                      <button className="flex items-center gap-1.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 px-3 py-1.5 rounded-md hover:bg-slate-50 active:scale-95 transition-all shadow-xs">
                         Update Status
                       </button>
                     </div>
@@ -231,7 +231,7 @@ function DispatchContent() {
                     const incident = typeof dispatch.incident === 'object' ? dispatch.incident : null;
                     const team = typeof dispatch.team === 'object' ? dispatch.team : null;
                     return (
-                      <tr key={dispatch._id} className="hover:bg-slate-50">
+                      <tr key={dispatch._id} className="hover:bg-slate-50/90 transition-colors duration-150">
                         <td className="px-6 py-4">
                           <div className="font-medium text-slate-900 truncate max-w-[200px]">{incident?.title || 'Unknown'}</div>
                           <div className="text-xs text-slate-500">{dispatch.district}</div>

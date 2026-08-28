@@ -185,7 +185,7 @@ export default function TeamsPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredTeams.map((team) => (
-              <div key={team._id} className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col hover:border-slate-300 transition-colors">
+              <div key={team._id} className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col hover:-translate-y-0.5 hover:shadow-md hover:border-slate-300 transition-all duration-200">
                 <div className="p-5 border-b border-slate-100 flex-1">
                   <div className="flex justify-between items-start mb-4">
                     <div>
@@ -228,11 +228,11 @@ export default function TeamsPage() {
                 <div className="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-between items-center">
                   <button 
                     onClick={() => setSelectedTeam(team)}
-                    className="flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700"
+                    className="flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700 active:scale-95 transition-transform"
                   >
                     <Eye className="w-4 h-4" /> View Details
                   </button>
-                  <button className="p-1.5 text-slate-400 hover:text-slate-600 rounded-md hover:bg-slate-200 transition-colors">
+                  <button className="p-1.5 text-slate-400 hover:text-slate-600 rounded-md hover:bg-slate-200 transition-colors active:scale-95">
                     <Edit className="w-4 h-4" />
                   </button>
                 </div>
@@ -244,8 +244,8 @@ export default function TeamsPage() {
 
       {/* Create Team Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-fade-in">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh] animate-scale-in">
             <div className="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
               <h2 className="text-lg font-bold text-slate-900">Create New Team</h2>
               <button onClick={() => setShowCreateModal(false)} className="text-slate-400 hover:text-slate-600">
