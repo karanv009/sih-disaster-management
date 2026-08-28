@@ -9,6 +9,7 @@ import { IncidentStatusBadge, SeverityBadge, PriorityBadge, SOSIndicator } from 
 import { LoadingState, ErrorState, EmptyState } from '@/components/authority/LoadingStates';
 import { fetchFromApi, API_ENDPOINTS } from '@/lib/api';
 import { getStateNames, getDistrictsForState } from '@/data/indiaStatesDistricts';
+import CommandMap from '@/components/authority/CommandMap';
 import type { Incident, ResponseTeam } from '@/types/authority';
 import {
   Building2,
@@ -43,27 +44,38 @@ function DistrictOperationsContent() {
     return getDistrictsForState(selectedState);
   }, [selectedState]);
 
+  const [isJurisdictionLocked, setIsJurisdictionLocked] = useState(false);
+
   // Initialize state & district from user data or fallback
   useEffect(() => {
-    if (!selectedState) {
-      try {
-        const stored = localStorage.getItem('resqtech_user_data');
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          if (parsed.state && allStates.includes(parsed.state)) {
-            setSelectedState(parsed.state);
-            if (parsed.district) {
-              setSelectedDistrict(parsed.district);
-            }
-            return;
-          }
+    try {
+      const stored = localStorage.getItem('resqtech_user_data');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        const userState = parsed.jurisdictionState || parsed.state;
+        const userDistrict = parsed.jurisdictionDistrict || parsed.district;
+        const level = parsed.authorityLevel;
+
+        if (level === 'district_admin' && userState && userDistrict) {
+          setSelectedState(userState);
+          setSelectedDistrict(userDistrict);
+          setIsJurisdictionLocked(true);
+          return;
         }
-      } catch {
-        // ignore
+
+        if (userState && allStates.includes(userState)) {
+          setSelectedState(userState);
+          if (userDistrict) {
+            setSelectedDistrict(userDistrict);
+          }
+          return;
+        }
       }
-      if (allStates.length > 0) {
-        setSelectedState(allStates[0]);
-      }
+    } catch {
+      // ignore
+    }
+    if (allStates.length > 0 && !selectedState) {
+      setSelectedState(allStates[0]);
     }
   }, [allStates, selectedState]);
 
@@ -141,21 +153,25 @@ function DistrictOperationsContent() {
               </div>
               <div>
                 <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">State</label>
-                <select
-                  value={selectedState}
-                  onChange={(e) => {
-                    setSelectedState(e.target.value);
-                    const newDistricts = getDistrictsForState(e.target.value);
-                    if (newDistricts.length > 0) setSelectedDistrict(newDistricts[0]);
-                  }}
-                  className="text-sm font-bold text-slate-900 bg-transparent border-none outline-none cursor-pointer pr-4"
-                >
-                  {allStates.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
+                {isJurisdictionLocked ? (
+                  <span className="text-sm font-bold text-slate-900 block">{selectedState}</span>
+                ) : (
+                  <select
+                    value={selectedState}
+                    onChange={(e) => {
+                      setSelectedState(e.target.value);
+                      const newDistricts = getDistrictsForState(e.target.value);
+                      if (newDistricts.length > 0) setSelectedDistrict(newDistricts[0]);
+                    }}
+                    className="text-sm font-bold text-slate-900 bg-transparent border-none outline-none cursor-pointer pr-4"
+                  >
+                    {allStates.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
             </div>
 
@@ -167,30 +183,41 @@ function DistrictOperationsContent() {
               </div>
               <div>
                 <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">District</label>
-                <select
-                  value={selectedDistrict}
-                  onChange={(e) => setSelectedDistrict(e.target.value)}
-                  className="text-sm font-bold text-slate-900 bg-transparent border-none outline-none cursor-pointer pr-4"
-                >
-                  {availableDistricts.map((d) => (
-                    <option key={d} value={d}>
-                      {d}
-                    </option>
-                  ))}
-                </select>
+                {isJurisdictionLocked ? (
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-sm font-bold text-slate-900">{selectedDistrict}</span>
+                    <span className="text-[9px] font-bold bg-purple-100 text-purple-700 px-1.5 py-0.2 rounded uppercase">
+                      Assigned
+                    </span>
+                  </div>
+                ) : (
+                  <select
+                    value={selectedDistrict}
+                    onChange={(e) => setSelectedDistrict(e.target.value)}
+                    className="text-sm font-bold text-slate-900 bg-transparent border-none outline-none cursor-pointer pr-4"
+                  >
+                    {availableDistricts.map((d) => (
+                      <option key={d} value={d}>
+                        {d}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Link
-              href={`/authority/state`}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-colors"
-            >
-              <ArrowRight className="w-3.5 h-3.5 rotate-180" />
-              Back to State View
-            </Link>
-          </div>
+          {!isJurisdictionLocked && (
+            <div className="flex items-center gap-2">
+              <Link
+                href={`/authority/state`}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-colors"
+              >
+                <ArrowRight className="w-3.5 h-3.5 rotate-180" />
+                Back to State View
+              </Link>
+            </div>
+          )}
         </div>
 
         {/* Operational Telemetry Cards */}
@@ -218,6 +245,29 @@ function DistrictOperationsContent() {
             label="Units Deployed"
             value={activeTeams.length}
             color="emerald"
+          />
+        </div>
+
+        {/* Interactive District Operational Map */}
+        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+          <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+            <div>
+              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-purple-600" />
+                Sector Operational Map &mdash; {selectedDistrict}, {selectedState}
+              </h2>
+              <p className="text-xs text-slate-500">
+                Real-time tactical positioning of active hazards, relief centers, and deployed units
+              </p>
+            </div>
+          </div>
+          <CommandMap
+            scope="district"
+            state={selectedState}
+            district={selectedDistrict}
+            incidents={incidents}
+            teams={teams}
+            height="420px"
           />
         </div>
 

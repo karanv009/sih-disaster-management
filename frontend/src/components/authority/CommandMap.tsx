@@ -3,6 +3,8 @@
 import dynamic from 'next/dynamic';
 import type { Incident, ResponseTeam } from '@/types/authority';
 
+export type CommandMapScope = 'central' | 'state' | 'district';
+
 export interface Shelter {
   _id: string;
   name: string;
@@ -20,7 +22,7 @@ export interface Shelter {
 }
 
 export interface CommandMapProps {
-  scope?: 'central' | 'state' | 'district' | 'field';
+  scope?: CommandMapScope;
   state?: string;
   district?: string;
   incidents?: Incident[];
@@ -36,7 +38,7 @@ export interface CommandMapProps {
 const CommandMapClient = dynamic(() => import('./CommandMapClient'), {
   ssr: false,
   loading: () => (
-    <div className="flex h-[460px] w-full flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-slate-400">
+    <div className="flex h-[420px] w-full flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-slate-400">
       <div className="flex items-center gap-2">
         <span className="h-4 w-4 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
         <span className="text-xs font-semibold text-slate-600">Initializing Tactical Command Map...</span>
@@ -49,3 +51,4 @@ const CommandMapClient = dynamic(() => import('./CommandMapClient'), {
 export default function CommandMap(props: CommandMapProps) {
   return <CommandMapClient {...props} />;
 }
+

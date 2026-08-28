@@ -93,6 +93,10 @@ export default function LoginForm({ role }: LoginFormProps) {
         name: string;
         email: string;
         role: string;
+        authorityLevel?: string;
+        state?: string;
+        district?: string;
+        department?: string;
         accessToken: string;
         refreshToken: string;
       }>(API_ENDPOINTS.LOGIN, {
@@ -110,6 +114,10 @@ export default function LoginForm({ role }: LoginFormProps) {
         name?: string;
         email?: string;
         role?: string;
+        authorityLevel?: string;
+        state?: string;
+        district?: string;
+        department?: string;
         accessToken?: string;
         refreshToken?: string;
       };
@@ -129,22 +137,50 @@ export default function LoginForm({ role }: LoginFormProps) {
           );
         }
 
+        const userSession = {
+          _id: responseData._id,
+          name: responseData.name,
+          email: responseData.email,
+          role: (responseData.role || role) as 'citizen' | 'authority' | 'admin',
+          authorityLevel: (responseData.authorityLevel as any) || (role === 'citizen' ? null : 'central'),
+          state: responseData.state || null,
+          district: responseData.district || null,
+          jurisdictionState: responseData.state || null,
+          jurisdictionDistrict: responseData.district || null,
+          department: responseData.department || null,
+        };
+
         localStorage.setItem(
           'resqtech_user_data',
-          JSON.stringify({
-            _id: responseData._id,
-            name: responseData.name,
-            email: responseData.email,
-            role: responseData.role || role,
-          })
+          JSON.stringify(userSession)
         );
 
-        if (role === 'citizen') {
-          router.push('/citizen/dashboard');
+        // Determine target dashboard based on role & authority level
+        let targetRoute = '/citizen/dashboard';
+        if (userSession.role === 'citizen') {
+          targetRoute = '/citizen/dashboard';
+        } else if (userSession.role === 'admin') {
+          targetRoute = '/authority/dashboard';
         } else {
-          router.push('/authority/dashboard');
+          switch (userSession.authorityLevel) {
+            case 'state_admin':
+              targetRoute = '/authority/state';
+              break;
+            case 'district_admin':
+              targetRoute = '/authority/district';
+              break;
+            case 'field_responder':
+              targetRoute = '/responder/dashboard';
+              break;
+            case 'central':
+            case 'department':
+            default:
+              targetRoute = '/authority/dashboard';
+              break;
+          }
         }
 
+        router.push(targetRoute);
         return;
       }
 

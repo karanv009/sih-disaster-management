@@ -7,6 +7,7 @@ import StatCard from '@/components/authority/StatCard';
 import { LoadingState, ErrorState, EmptyState } from '@/components/authority/LoadingStates';
 import { fetchFromApi, API_ENDPOINTS } from '@/lib/api';
 import { getStateNames, INDIA_STATES } from '@/data/indiaStatesDistricts';
+import CommandMap from '@/components/authority/CommandMap';
 import {
   MapPin,
   AlertTriangle,
@@ -40,14 +41,25 @@ export default function StateOverviewPage() {
   const [searchFilter, setSearchFilter] = useState('');
   const [severityFilter, setSeverityFilter] = useState<'all' | 'critical' | 'active'>('all');
 
-  // Load user's default state from localStorage
+  const [isStateLocked, setIsStateLocked] = useState(false);
+
+  // Load user's default state from localStorage session
   useEffect(() => {
     try {
       const stored = localStorage.getItem('resqtech_user_data');
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (parsed.state && allStates.includes(parsed.state)) {
-          setSelectedState(parsed.state);
+        const userState = parsed.jurisdictionState || parsed.state;
+        const level = parsed.authorityLevel;
+
+        if (level === 'state_admin' && userState) {
+          setSelectedState(userState);
+          setIsStateLocked(true);
+          return;
+        }
+
+        if (userState && allStates.includes(userState)) {
+          setSelectedState(userState);
           return;
         }
       }
@@ -57,7 +69,7 @@ export default function StateOverviewPage() {
     if (allStates.length > 0 && !selectedState) {
       setSelectedState(allStates[0]);
     }
-  }, [allStates]);
+  }, [allStates, selectedState]);
 
   const loadDistrictOverview = async () => {
     setLoading(true);
@@ -146,20 +158,29 @@ export default function StateOverviewPage() {
             </div>
             <div>
               <label htmlFor="state-select" className="text-xs font-semibold uppercase tracking-wider text-slate-500 block">
-                Select Active State
+                {isStateLocked ? 'Assigned State Jurisdiction' : 'Select Active State'}
               </label>
-              <select
-                id="state-select"
-                value={selectedState}
-                onChange={(e) => setSelectedState(e.target.value)}
-                className="mt-0.5 text-base font-bold text-slate-900 bg-transparent border-none outline-none cursor-pointer focus:ring-0 pr-8"
-              >
-                {allStates.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
+              {isStateLocked ? (
+                <div className="mt-0.5 text-base font-bold text-slate-900 flex items-center gap-2">
+                  <span>{selectedState}</span>
+                  <span className="text-[10px] font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                    Assigned
+                  </span>
+                </div>
+              ) : (
+                <select
+                  id="state-select"
+                  value={selectedState}
+                  onChange={(e) => setSelectedState(e.target.value)}
+                  className="mt-0.5 text-base font-bold text-slate-900 bg-transparent border-none outline-none cursor-pointer focus:ring-0 pr-8"
+                >
+                  {allStates.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
           </div>
 
@@ -199,6 +220,26 @@ export default function StateOverviewPage() {
             label="Response Units Active"
             value={stateStats.totalTeams}
             color="emerald"
+          />
+        </div>
+
+        {/* Interactive State Operational Map */}
+        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+          <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+            <div>
+              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-blue-600" />
+                State Operational Map &mdash; {selectedState}
+              </h2>
+              <p className="text-xs text-slate-500">
+                Geospatial operational telemetry across districts in {selectedState}
+              </p>
+            </div>
+          </div>
+          <CommandMap
+            scope="state"
+            state={selectedState}
+            height="420px"
           />
         </div>
 

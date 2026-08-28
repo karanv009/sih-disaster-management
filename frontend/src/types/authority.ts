@@ -1,6 +1,25 @@
 // ─── Authority User Types ───
 
-export type AuthorityLevel = 'central' | 'state_admin' | 'district_admin' | 'field_responder';
+export type AuthorityLevel =
+  | 'central'
+  | 'state_admin'
+  | 'district_admin'
+  | 'field_responder'
+  | 'department';
+
+export interface UserSession {
+  _id: string;
+  name: string;
+  email: string;
+  role: 'citizen' | 'authority' | 'admin';
+  authorityLevel?: AuthorityLevel | null;
+  state?: string | null;
+  district?: string | null;
+  jurisdictionState?: string | null;
+  jurisdictionDistrict?: string | null;
+  department?: string | null;
+  phone?: string | null;
+}
 
 export interface AuthorityUser {
   _id: string;

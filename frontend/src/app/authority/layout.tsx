@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import AuthoritySidebar from '@/components/authority/AuthoritySidebar';
+import { getCurrentUser, isAuthorizedForRoute, getDefaultDashboardRoute } from '@/lib/auth';
 
 const PUBLIC_PATHS = ['/authority/login', '/authority/register'];
 
@@ -17,27 +18,42 @@ export default function AuthorityLayout({ children }: { children: React.ReactNod
   useEffect(() => {
     if (isPublicPath) {
       setIsLoading(false);
+      setIsAuthorized(true);
       return;
     }
 
     try {
-      const token = localStorage.getItem('resqtech_access_token');
-      const userData = localStorage.getItem('resqtech_user_data');
+      const user = getCurrentUser();
+      const token = typeof window !== 'undefined' ? localStorage.getItem('resqtech_access_token') : null;
 
-      if (!token || !userData) {
-        router.push('/authority/login');
+      if (!token || !user) {
+        router.replace('/authority/login');
         return;
       }
 
-      const parsed = JSON.parse(userData);
-      if (parsed.role !== 'authority' && parsed.role !== 'admin') {
-        router.push('/authority/login');
+      // If citizen accidentally opened authority, route to citizen dashboard
+      if (user.role === 'citizen') {
+        router.replace('/citizen/dashboard');
+        return;
+      }
+
+      // If field responder, route to responder dashboard
+      if (user.authorityLevel === 'field_responder') {
+        router.replace('/responder/dashboard');
+        return;
+      }
+
+      // Check specific path permission for this authority level
+      const authorized = isAuthorizedForRoute(pathname, user);
+      if (!authorized) {
+        const targetRoute = getDefaultDashboardRoute(user);
+        router.replace(targetRoute);
         return;
       }
 
       setIsAuthorized(true);
     } catch {
-      router.push('/authority/login');
+      router.replace('/authority/login');
     } finally {
       setIsLoading(false);
     }
@@ -51,9 +67,9 @@ export default function AuthorityLayout({ children }: { children: React.ReactNod
   if (isLoading || !isAuthorized) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="flex items-center gap-3 text-slate-400">
+        <div className="flex items-center gap-3 text-slate-500">
           <div className="w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
-          <span className="text-sm font-medium">Authorizing...</span>
+          <span className="text-sm font-semibold">Verifying Security Credentials...</span>
         </div>
       </div>
     );
