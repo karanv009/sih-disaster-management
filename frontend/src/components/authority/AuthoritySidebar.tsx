@@ -10,6 +10,8 @@ import {
   Users,
   Send,
   Bell,
+  Home,
+  Package,
   UserCircle,
   LogOut,
   ChevronLeft,
@@ -85,7 +87,9 @@ export default function AuthoritySidebar() {
       { label: 'Incidents', href: '/authority/incidents', icon: AlertTriangle },
       { label: 'Response Teams', href: '/authority/teams', icon: Users },
       { label: 'Dispatches', href: '/authority/dispatches', icon: Send },
-      { label: 'Alerts', href: '/authority/alerts', icon: Bell }
+      { label: 'Alerts', href: '/authority/alerts', icon: Bell },
+      { label: 'Shelters & Relief', href: '/authority/shelters', icon: Home },
+      { label: 'Supply Inventory', href: '/authority/supplies', icon: Package }
     );
 
     // 2. Jurisdiction Items (only for central/admin)

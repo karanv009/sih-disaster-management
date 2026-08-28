@@ -1,25 +1,10 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import type { Incident, ResponseTeam } from '@/types/authority';
+import type { Incident, ResponseTeam, Shelter } from '@/types/authority';
 
 export type CommandMapScope = 'central' | 'state' | 'district';
-
-export interface Shelter {
-  _id: string;
-  name: string;
-  state: string;
-  district: string;
-  address?: string;
-  capacity: number;
-  occupancy: number;
-  status: 'open' | 'full' | 'closed';
-  location: {
-    type: 'Point';
-    coordinates: [number, number]; // [longitude, latitude]
-  };
-  contactPhone?: string;
-}
+export type { Shelter };
 
 export interface CommandMapProps {
   scope?: CommandMapScope;

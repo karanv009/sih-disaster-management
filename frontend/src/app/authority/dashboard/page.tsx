@@ -4,7 +4,8 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { 
   AlertTriangle, Shield, Clock, CheckCircle2, Users, Send, 
-  Activity, Siren, Eye, ArrowRight, TrendingUp, MapPin, Radio, Zap 
+  Activity, Siren, Eye, ArrowRight, TrendingUp, MapPin, Radio, Zap, Home,
+  Package, Droplets, Utensils, HeartPulse, Bed 
 } from 'lucide-react';
 
 import AuthorityHeader from '@/components/authority/AuthorityHeader';
@@ -12,7 +13,10 @@ import StatCard from '@/components/authority/StatCard';
 import { IncidentStatusBadge, SeverityBadge, PriorityBadge, SOSIndicator } from '@/components/authority/Badges';
 import { LoadingState, ErrorState, EmptyState, SkeletonCard, SkeletonTable } from '@/components/authority/LoadingStates';
 import { fetchFromApi, API_ENDPOINTS } from '@/lib/api';
-import type { DashboardStats, Incident, ActivityLogEntry, IncidentType } from '@/types/authority';
+import type { DashboardStats, Incident, ActivityLogEntry, IncidentType, Shelter, Supply } from '@/types/authority';
+import { getShelterStatus, getSupplyStatusColor, getSupplyStatusLabel } from '@/types/authority';
+import { MOCK_SHELTERS_DATA } from '@/data/shelterMockData';
+import { MOCK_SUPPLIES_DATA } from '@/data/supplyMockData';
 import PulsingDot from '@/components/ui/PulsingDot';
 import CommandMap from '@/components/authority/CommandMap';
 
@@ -51,6 +55,9 @@ export default function AuthorityDashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [activities, setActivities] = useState<ActivityLogEntry[]>([]);
+  const [shelters, setShelters] = useState<Shelter[]>([]);
+  
+  const [supplies, setSupplies] = useState<Supply[]>([]);
   
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -59,10 +66,12 @@ export default function AuthorityDashboardPage() {
     setLoading(true);
     setError(null);
     try {
-      const [statsRes, incidentsRes, activityRes] = await Promise.all([
+      const [statsRes, incidentsRes, activityRes, sheltersRes, suppliesRes] = await Promise.all([
         fetchFromApi<DashboardStats>(API_ENDPOINTS.DASHBOARD_STATS),
         fetchFromApi<Incident[]>(API_ENDPOINTS.INCIDENTS + '?limit=10&sort=-createdAt'),
-        fetchFromApi<ActivityLogEntry[]>(API_ENDPOINTS.DASHBOARD_ACTIVITY + '?limit=20')
+        fetchFromApi<ActivityLogEntry[]>(API_ENDPOINTS.DASHBOARD_ACTIVITY + '?limit=20'),
+        fetchFromApi<Shelter[]>(API_ENDPOINTS.SHELTERS),
+        fetchFromApi<Supply[]>(API_ENDPOINTS.SUPPLIES),
       ]);
 
       if (statsRes.success && statsRes.data) {
@@ -81,7 +90,21 @@ export default function AuthorityDashboardPage() {
       if (activityRes.success && activityRes.data) {
         setActivities(Array.isArray(activityRes.data) ? activityRes.data : []);
       }
+
+      if (sheltersRes.success && sheltersRes.data && Array.isArray(sheltersRes.data)) {
+        setShelters(sheltersRes.data);
+      } else {
+        setShelters(MOCK_SHELTERS_DATA);
+      }
+
+      if (suppliesRes.success && suppliesRes.data && Array.isArray(suppliesRes.data)) {
+        setSupplies(suppliesRes.data);
+      } else {
+        setSupplies(MOCK_SUPPLIES_DATA);
+      }
     } catch (err: any) {
+      setShelters(MOCK_SHELTERS_DATA);
+      setSupplies(MOCK_SUPPLIES_DATA);
       setError(err.message || 'An unexpected error occurred while loading data.');
     } finally {
       setLoading(false);
@@ -91,6 +114,85 @@ export default function AuthorityDashboardPage() {
   useEffect(() => {
     loadData();
   }, []);
+
+  // Compute central shelter overview metrics
+  const shelterMetrics = React.useMemo(() => {
+    let total = shelters.length;
+    let totalCap = 0;
+    let totalOcc = 0;
+    let criticalShortages = 0; // occupancy >= 85%
+
+    shelters.forEach((s) => {
+      const cap = s.capacity || 0;
+      const occ = s.currentOccupancy !== undefined ? s.currentOccupancy : s.occupancy || 0;
+      totalCap += cap;
+      totalOcc += occ;
+
+      const st = getShelterStatus(s);
+      if (st === 'near_capacity' || st === 'full') {
+        criticalShortages++;
+      }
+    });
+
+    const totalAvail = Math.max(0, totalCap - totalOcc);
+
+    return { total, totalCap, totalAvail, criticalShortages };
+  }, [shelters]);
+
+  // Compute central supply metrics & alerts
+  const centralSupplyMetrics = React.useMemo(() => {
+    let totalItems = supplies.length;
+    let totalWater = 0;
+    let totalFood = 0;
+    let totalMedicine = 0;
+    let criticalCount = 0;
+    const affectedDistrictsSet = new Set<string>();
+
+    let waterCritical = false;
+    let waterLow = false;
+    let foodCritical = false;
+    let foodLow = false;
+    let medCritical = false;
+    let medLow = false;
+
+    supplies.forEach((s) => {
+      const cat = s.category.toLowerCase();
+      if (cat === 'water') {
+        totalWater += s.quantity;
+        if (s.status === 'CRITICAL' || s.status === 'OUT_OF_STOCK') waterCritical = true;
+        else if (s.status === 'LOW') waterLow = true;
+      } else if (cat === 'food') {
+        totalFood += s.quantity;
+        if (s.status === 'CRITICAL' || s.status === 'OUT_OF_STOCK') foodCritical = true;
+        else if (s.status === 'LOW') foodLow = true;
+      } else if (cat === 'medicine' || cat === 'first aid') {
+        totalMedicine += s.quantity;
+        if (s.status === 'CRITICAL' || s.status === 'OUT_OF_STOCK') medCritical = true;
+        else if (s.status === 'LOW') medLow = true;
+      }
+
+      if (s.status === 'CRITICAL' || s.status === 'OUT_OF_STOCK') {
+        criticalCount++;
+        if (s.district) affectedDistrictsSet.add(s.district);
+      }
+    });
+
+    const waterStatus = waterCritical ? 'Critical' : waterLow ? 'Low' : 'Available';
+    const foodStatus = foodCritical ? 'Critical' : foodLow ? 'Low' : 'Available';
+    const medStatus = medCritical ? 'Critical' : medLow ? 'Low' : 'Available';
+
+    return {
+      totalItems,
+      totalWater,
+      totalFood,
+      totalMedicine,
+      criticalCount,
+      affectedDistrictsCount: affectedDistrictsSet.size,
+      waterStatus,
+      foodStatus,
+      medStatus,
+    };
+  }, [supplies]);
 
   return (
     <div className="flex flex-col min-h-screen bg-slate-50">
@@ -149,6 +251,112 @@ export default function AuthorityDashboardPage() {
               )}
             </div>
 
+            {/* Compact Supply Resource Overview */}
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 bg-blue-50 text-blue-600 rounded-xl border border-blue-100 shadow-xs">
+                  <Package className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm text-slate-900">National Relief Supply & Logistics Reserve</h3>
+                  <p className="text-xs text-slate-500">
+                    Emergency stockpile readiness &bull; {centralSupplyMetrics.criticalCount} critical shortages in {centralSupplyMetrics.affectedDistrictsCount} sectors
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                {/* Water Metric */}
+                <div className="px-3 py-1.5 bg-slate-50 rounded-xl border border-slate-100 text-xs flex items-center gap-2">
+                  <Droplets className="w-3.5 h-3.5 text-blue-600" />
+                  <div>
+                    <span className="text-[10px] text-slate-500 font-bold block">Water</span>
+                    <span className="font-mono font-bold text-slate-900">{centralSupplyMetrics.totalWater.toLocaleString()} L</span>
+                  </div>
+                </div>
+
+                {/* Food Metric */}
+                <div className="px-3 py-1.5 bg-slate-50 rounded-xl border border-slate-100 text-xs flex items-center gap-2">
+                  <Utensils className="w-3.5 h-3.5 text-amber-600" />
+                  <div>
+                    <span className="text-[10px] text-slate-500 font-bold block">Food Kits</span>
+                    <span className="font-mono font-bold text-slate-900">{centralSupplyMetrics.totalFood.toLocaleString()}</span>
+                  </div>
+                </div>
+
+                {/* Medicine Metric */}
+                <div className="px-3 py-1.5 bg-slate-50 rounded-xl border border-slate-100 text-xs flex items-center gap-2">
+                  <HeartPulse className="w-3.5 h-3.5 text-red-600" />
+                  <div>
+                    <span className="text-[10px] text-slate-500 font-bold block">Medical</span>
+                    <span className="font-mono font-bold text-slate-900">{centralSupplyMetrics.totalMedicine.toLocaleString()}</span>
+                  </div>
+                </div>
+
+                {/* Stock Readiness Badges */}
+                <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-50 rounded-xl border border-slate-100 text-[10px] font-bold">
+                  <span className={centralSupplyMetrics.waterStatus === 'Critical' ? 'text-red-600' : 'text-emerald-700'}>
+                    Water: {centralSupplyMetrics.waterStatus}
+                  </span>
+                  <span className="text-slate-300">&bull;</span>
+                  <span className={centralSupplyMetrics.foodStatus === 'Critical' ? 'text-red-600' : 'text-emerald-700'}>
+                    Food: {centralSupplyMetrics.foodStatus}
+                  </span>
+                  <span className="text-slate-300">&bull;</span>
+                  <span className={centralSupplyMetrics.medStatus === 'Critical' ? 'text-red-600' : 'text-emerald-700'}>
+                    Med: {centralSupplyMetrics.medStatus}
+                  </span>
+                </div>
+
+                <Link
+                  href="/authority/supplies"
+                  className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs flex items-center gap-1.5"
+                >
+                  <span>Supplies Hub</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
+
+            {/* Compact Shelter Resource Overview */}
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 bg-blue-50 text-blue-600 rounded-xl border border-blue-100 shadow-xs">
+                  <Home className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm text-slate-900">National Relief & Shelter Inventory</h3>
+                  <p className="text-xs text-slate-500">Live capacity and intake saturation across nationwide safe havens</p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="px-3 py-1.5 bg-slate-50 rounded-xl border border-slate-100 text-center">
+                  <span className="text-[10px] text-slate-500 font-bold uppercase block">Total Shelters</span>
+                  <span className="text-sm font-bold font-mono text-slate-900">{shelterMetrics.total}</span>
+                </div>
+                <div className="px-3 py-1.5 bg-slate-50 rounded-xl border border-slate-100 text-center">
+                  <span className="text-[10px] text-slate-500 font-bold uppercase block">Total Capacity</span>
+                  <span className="text-sm font-bold font-mono text-slate-900">{shelterMetrics.totalCap.toLocaleString()}</span>
+                </div>
+                <div className="px-3 py-1.5 bg-emerald-50 rounded-xl border border-emerald-100 text-center">
+                  <span className="text-[10px] text-emerald-700 font-bold uppercase block">Available Vacancies</span>
+                  <span className="text-sm font-bold font-mono text-emerald-700">{shelterMetrics.totalAvail.toLocaleString()}</span>
+                </div>
+                <div className="px-3 py-1.5 bg-amber-50 rounded-xl border border-amber-100 text-center">
+                  <span className="text-[10px] text-amber-700 font-bold uppercase block">Capacity Alerts (&gt;85%)</span>
+                  <span className="text-sm font-bold font-mono text-amber-700">{shelterMetrics.criticalShortages}</span>
+                </div>
+                <Link
+                  href="/authority/shelters"
+                  className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs flex items-center gap-1.5"
+                >
+                  <span>Shelters Hub</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
+
             {/* Tactical Geospatial Command Map */}
             <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 transition-all duration-200 hover:border-slate-300">
               <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
@@ -163,6 +371,7 @@ export default function AuthorityDashboardPage() {
               <CommandMap
                 scope="central"
                 incidents={incidents}
+                shelters={shelters}
                 height="440px"
               />
             </div>

@@ -253,6 +253,14 @@ export const API_ENDPOINTS = {
   // Shelters
   SHELTERS: '/shelters',
   SHELTERS_NEARBY: '/shelters/nearby',
+  SHELTER_DETAIL: (id: string) => `/shelters/${id}`,
+
+  // Supplies & Inventory
+  SUPPLIES: '/supplies',
+  SUPPLY_STATS: '/supplies/stats',
+  SUPPLIES_PUBLIC: '/supplies/public',
+  SUPPLY_DETAIL: (id: string) => `/supplies/${id}`,
+  SUPPLY_STOCK: (id: string) => `/supplies/${id}/stock`,
 
   // Help Posts
   HELP_POSTS: '/help-posts',

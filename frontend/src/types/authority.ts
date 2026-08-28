@@ -281,3 +281,138 @@ export function getTeamStatusColor(status: TeamStatus): string {
     case 'offline': return 'text-slate-600 bg-slate-100 border-slate-200';
   }
 }
+
+// ─── Shelter & Relief Types ───
+
+export type ShelterStatus = 'open' | 'near_capacity' | 'full' | 'inactive';
+
+export interface Shelter {
+  _id: string;
+  name: string;
+  address?: string;
+  state: string;
+  district: string;
+  capacity: number;
+  currentOccupancy?: number;
+  occupancy?: number; // legacy alias
+  contactNumber?: string | null;
+  contactPhone?: string | null; // legacy alias
+  isActive?: boolean;
+  status?: ShelterStatus;
+  location: {
+    type: 'Point';
+    coordinates: [number, number]; // [longitude, latitude]
+  };
+  createdBy?: string | { _id: string; name: string };
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export function getShelterStatus(shelter: { capacity: number; currentOccupancy?: number; occupancy?: number; isActive?: boolean }): ShelterStatus {
+  if (shelter.isActive === false) return 'inactive';
+  const occ = shelter.currentOccupancy !== undefined ? shelter.currentOccupancy : (shelter.occupancy || 0);
+  const cap = shelter.capacity || 0;
+  if (cap <= 0) return 'open';
+  const pct = (occ / cap) * 100;
+  if (pct >= 100) return 'full';
+  if (pct >= 85) return 'near_capacity';
+  return 'open';
+}
+
+export function getShelterStatusColor(status: ShelterStatus): string {
+  switch (status) {
+    case 'open':
+      return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+    case 'near_capacity':
+      return 'bg-amber-50 text-amber-700 border-amber-200';
+    case 'full':
+      return 'bg-red-50 text-red-700 border-red-200';
+    case 'inactive':
+      return 'bg-slate-100 text-slate-600 border-slate-200';
+  }
+}
+
+export function getShelterStatusLabel(status: ShelterStatus): string {
+  switch (status) {
+    case 'open':
+      return 'Open';
+    case 'near_capacity':
+      return 'Near Capacity';
+    case 'full':
+      return 'Full';
+    case 'inactive':
+      return 'Inactive';
+  }
+}
+
+// ─── Supply & Inventory Types ───
+
+export type SupplyCategory =
+  | 'Water'
+  | 'Food'
+  | 'Medicine'
+  | 'First Aid'
+  | 'Blankets'
+  | 'Tents'
+  | 'Clothing'
+  | 'Hygiene'
+  | 'Baby Care'
+  | 'Other';
+
+export type SupplyStatus = 'AVAILABLE' | 'LOW' | 'CRITICAL' | 'OUT_OF_STOCK';
+
+export interface Supply {
+  _id: string;
+  name: string;
+  category: SupplyCategory;
+  shelter: string | Shelter;
+  state: string;
+  district: string;
+  quantity: number;
+  unit: string;
+  minimumStock: number;
+  status: SupplyStatus;
+  isAvailable: boolean;
+  lastUpdated?: string;
+  updatedBy?: string | { _id: string; name: string; email?: string };
+  createdBy?: string | { _id: string; name: string; email?: string };
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export function computeSupplyStatus(quantity: number, minimumStock: number): SupplyStatus {
+  const q = Number(quantity) || 0;
+  const min = Number(minimumStock) || 0;
+  if (q <= 0) return 'OUT_OF_STOCK';
+  if (q <= min) return 'CRITICAL';
+  if (q <= min * 2) return 'LOW';
+  return 'AVAILABLE';
+}
+
+export function getSupplyStatusColor(status: SupplyStatus): string {
+  switch (status) {
+    case 'AVAILABLE':
+      return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+    case 'LOW':
+      return 'bg-amber-50 text-amber-700 border-amber-200';
+    case 'CRITICAL':
+      return 'bg-orange-50 text-orange-700 border-orange-200';
+    case 'OUT_OF_STOCK':
+      return 'bg-red-50 text-red-700 border-red-200';
+  }
+}
+
+export function getSupplyStatusLabel(status: SupplyStatus): string {
+  switch (status) {
+    case 'AVAILABLE':
+      return 'Available';
+    case 'LOW':
+      return 'Low Stock';
+    case 'CRITICAL':
+      return 'Critical';
+    case 'OUT_OF_STOCK':
+      return 'Out of Stock';
+  }
+}
+
+

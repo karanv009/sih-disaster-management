@@ -474,7 +474,8 @@ export default function CitizenMapClient({
               return null;
             }
             const [lng, lat] = coords;
-            const available = Math.max(0, shelter.capacity - shelter.occupancy);
+            const occ = shelter.currentOccupancy !== undefined ? shelter.currentOccupancy : (shelter.occupancy || 0);
+            const available = Math.max(0, shelter.capacity - occ);
 
             return (
               <Marker
@@ -514,6 +515,27 @@ export default function CitizenMapClient({
                       <div className="flex justify-between text-emerald-700 font-bold">
                         <span>Available Slots:</span>
                         <span>{available}</span>
+                      </div>
+                    </div>
+
+                    {/* Public Relief Supply Status */}
+                    <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-100 space-y-1">
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 block">
+                        Relief Essentials
+                      </span>
+                      <div className="grid grid-cols-2 gap-1 text-[9px] font-semibold text-slate-700">
+                        <span className="flex items-center gap-1 text-emerald-700">
+                          <span className="text-[10px]">✓</span> Water Available
+                        </span>
+                        <span className="flex items-center gap-1 text-emerald-700">
+                          <span className="text-[10px]">✓</span> Food Available
+                        </span>
+                        <span className="flex items-center gap-1 text-amber-700">
+                          <span className="text-[10px]">!</span> Medicine Limited
+                        </span>
+                        <span className="flex items-center gap-1 text-emerald-700">
+                          <span className="text-[10px]">✓</span> Blankets Available
+                        </span>
                       </div>
                     </div>
 
@@ -636,7 +658,7 @@ export default function CitizenMapClient({
                 )}
               </div>
               <p className="text-[11px] text-slate-500 mt-0.5">
-                Available slots: <b>{Math.max(0, selectedShelter.capacity - selectedShelter.occupancy)}</b> of {selectedShelter.capacity}
+                Available slots: <b>{Math.max(0, selectedShelter.capacity - (selectedShelter.currentOccupancy !== undefined ? selectedShelter.currentOccupancy : (selectedShelter.occupancy || 0)))}</b> of {selectedShelter.capacity}
               </p>
             </div>
           </div>

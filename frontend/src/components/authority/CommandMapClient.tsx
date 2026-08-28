@@ -12,18 +12,25 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import Link from 'next/link';
 import {
-  AlertTriangle,
   Shield,
-  Eye,
-  Send,
-  Layers,
   Phone,
   Radio,
+  Clock,
+  Layers,
   MapPin,
+  Flame,
+  AlertTriangle,
+  Waves,
+  Eye,
+  Send,
   RefreshCw,
+  Package,
+  ExternalLink,
+  ChevronDown,
 } from 'lucide-react';
-import type { Incident, ResponseTeam } from '@/types/authority';
-import type { Shelter, CommandMapProps } from './CommandMap';
+import { MOCK_SHELTERS_DATA } from '@/data/shelterMockData';
+import type { Incident, ResponseTeam, Shelter } from '@/types/authority';
+import type { CommandMapProps } from './CommandMap';
 import PulsingDot from '@/components/ui/PulsingDot';
 import { fetchFromApi, API_ENDPOINTS } from '@/lib/api';
 
@@ -367,44 +374,7 @@ const FALLBACK_TEAMS: ResponseTeam[] = [
   },
 ];
 
-const FALLBACK_SHELTERS: Shelter[] = [
-  {
-    _id: 'sh-pune-1',
-    name: 'Shivaji Nagar Community Relief Centre',
-    state: 'Maharashtra',
-    district: 'Pune',
-    address: 'Near Deccan Gymkhana Ground, Pune',
-    capacity: 450,
-    occupancy: 210,
-    status: 'open',
-    location: { type: 'Point', coordinates: [73.848, 18.52] },
-    contactPhone: '+91 20 2553 4100',
-  },
-  {
-    _id: 'sh-pune-2',
-    name: 'Kothrud Municipal School Shelter',
-    state: 'Maharashtra',
-    district: 'Pune',
-    address: 'Paud Road, Kothrud, Pune',
-    capacity: 300,
-    occupancy: 95,
-    status: 'open',
-    location: { type: 'Point', coordinates: [73.805, 18.502] },
-    contactPhone: '+91 20 2544 8900',
-  },
-  {
-    _id: 'sh-pune-3',
-    name: 'Cantonment Multipurpose Emergency Hall',
-    state: 'Maharashtra',
-    district: 'Pune',
-    address: 'East Street, Camp, Pune',
-    capacity: 600,
-    occupancy: 580,
-    status: 'open',
-    location: { type: 'Point', coordinates: [73.882, 18.515] },
-    contactPhone: '+91 20 2636 1200',
-  },
-];
+const FALLBACK_SHELTERS: Shelter[] = MOCK_SHELTERS_DATA;
 
 // ─── Custom DivIcons ───
 const createIncidentIcon = (severity: Incident['severity'], isCritical: boolean, isSOS?: boolean) => {
@@ -909,7 +879,26 @@ export default function CommandMapClient({
               return null;
             }
             const [lng, lat] = coords;
-            const occPct = shelter.capacity > 0 ? Math.round((shelter.occupancy / shelter.capacity) * 100) : 0;
+            const occ =
+              shelter.currentOccupancy !== undefined ? shelter.currentOccupancy : shelter.occupancy || 0;
+            const cap = shelter.capacity || 0;
+            const avail = Math.max(0, cap - occ);
+            const occPct = cap > 0 ? Math.min(100, Math.round((occ / cap) * 100)) : 0;
+            const isInactive = shelter.isActive === false;
+            const statusBadge = isInactive
+              ? 'bg-slate-100 text-slate-700 border-slate-200'
+              : occPct >= 100
+              ? 'bg-red-100 text-red-700 border-red-200'
+              : occPct >= 85
+              ? 'bg-amber-100 text-amber-700 border-amber-200'
+              : 'bg-emerald-100 text-emerald-700 border-emerald-200';
+            const statusText = isInactive
+              ? 'INACTIVE'
+              : occPct >= 100
+              ? 'FULL'
+              : occPct >= 85
+              ? 'NEAR CAPACITY'
+              : 'OPEN';
 
             return (
               <Marker
@@ -918,35 +907,96 @@ export default function CommandMapClient({
                 icon={createShelterIcon()}
               >
                 <Popup className="custom-resqtech-popup" closeButton={false}>
-                  <div className="min-w-[220px] p-3 text-slate-800 space-y-2">
+                  <div className="min-w-[240px] p-3 text-slate-800 space-y-2.5">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
-                      <span className="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">
+                      <span className="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
                         Relief Shelter
                       </span>
-                      <span className="text-[10px] text-slate-500 font-semibold">{occPct}% Full</span>
+                      <span className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded-full border ${statusBadge}`}>
+                        {statusText}
+                      </span>
                     </div>
 
-                    <h4 className="font-bold text-xs text-slate-900 leading-snug">{shelter.name}</h4>
-                    <p className="text-[10px] text-slate-500">📍 {shelter.address || `${shelter.district}, ${shelter.state}`}</p>
+                    <div>
+                      <h4 className="font-bold text-xs text-slate-900 leading-snug">{shelter.name}</h4>
+                      <p className="text-[10px] text-slate-500 mt-0.5">
+                        📍 {shelter.address || `${shelter.district}, ${shelter.state}`}
+                      </p>
+                    </div>
 
-                    <div className="space-y-1">
+                    <div className="space-y-1 bg-slate-50 p-2 rounded-lg border border-slate-100">
                       <div className="flex justify-between text-[10px] text-slate-600">
-                        <span>Occupancy</span>
-                        <b>{shelter.occupancy} / {shelter.capacity}</b>
+                        <span>Occupancy:</span>
+                        <b className="text-slate-900">
+                          {occ} / {cap} ({occPct}%)
+                        </b>
                       </div>
-                      <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                      <div className="flex justify-between text-[10px] text-slate-600">
+                        <span>Available:</span>
+                        <b className="text-emerald-700 font-semibold">{avail} beds</b>
+                      </div>
+                      <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden mt-1">
                         <div
-                          className={`h-full rounded-full ${occPct > 85 ? 'bg-red-500' : 'bg-sky-500'}`}
+                          className={`h-full rounded-full ${
+                            occPct >= 100 ? 'bg-red-500' : occPct >= 85 ? 'bg-amber-500' : 'bg-emerald-500'
+                          }`}
                           style={{ width: `${Math.min(occPct, 100)}%` }}
                         />
                       </div>
                     </div>
 
-                    {shelter.contactPhone && (
-                      <p className="text-[10px] text-slate-500 flex items-center gap-1 pt-1">
-                        <Phone className="w-3 h-3 text-slate-400" /> {shelter.contactPhone}
+                    {/* Supply Status Quick Summary */}
+                    <div className="bg-slate-50 p-2 rounded-lg border border-slate-100 space-y-1">
+                      <div className="flex items-center justify-between text-[9px] font-bold text-slate-500 uppercase tracking-wider">
+                        <span>Relief Supplies</span>
+                        <Package className="w-3 h-3 text-slate-400" />
+                      </div>
+                      <div className="grid grid-cols-3 gap-1 text-[9px] font-bold text-center">
+                        <span className="p-1 rounded bg-blue-50 text-blue-700 border border-blue-100">
+                          Water: OK
+                        </span>
+                        <span className="p-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-100">
+                          Food: OK
+                        </span>
+                        <span className="p-1 rounded bg-amber-50 text-amber-700 border border-amber-100">
+                          Med: Low
+                        </span>
+                      </div>
+                    </div>
+
+                    {(shelter.contactNumber || shelter.contactPhone) && (
+                      <p className="text-[10px] text-slate-500 flex items-center gap-1">
+                        <Phone className="w-3 h-3 text-slate-400" />
+                        <span className="font-semibold text-slate-700">
+                          {shelter.contactNumber || shelter.contactPhone}
+                        </span>
                       </p>
                     )}
+
+                    <div className="pt-1.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <Link
+                        href="/authority/shelters"
+                        className="text-[10px] font-bold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1 hover:underline"
+                      >
+                        <Eye className="w-3 h-3" /> View Shelter
+                      </Link>
+
+                      <Link
+                        href="/authority/supplies"
+                        className="text-[10px] font-bold text-slate-700 hover:text-slate-900 inline-flex items-center gap-1 hover:underline"
+                      >
+                        <Package className="w-3 h-3 text-blue-600" /> View Supplies
+                      </Link>
+
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[10px] text-slate-500 hover:text-slate-800 inline-flex items-center gap-1 hover:underline"
+                      >
+                        <ExternalLink className="w-3 h-3" /> Directions
+                      </a>
+                    </div>
                   </div>
                 </Popup>
               </Marker>

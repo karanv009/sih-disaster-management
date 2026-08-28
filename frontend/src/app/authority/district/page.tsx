@@ -10,7 +10,10 @@ import { LoadingState, ErrorState, EmptyState } from '@/components/authority/Loa
 import { fetchFromApi, API_ENDPOINTS } from '@/lib/api';
 import { getStateNames, getDistrictsForState } from '@/data/indiaStatesDistricts';
 import CommandMap from '@/components/authority/CommandMap';
-import type { Incident, ResponseTeam } from '@/types/authority';
+import type { Incident, ResponseTeam, Shelter, Supply } from '@/types/authority';
+import { getShelterStatus, getSupplyStatusColor, getSupplyStatusLabel } from '@/types/authority';
+import { MOCK_SHELTERS_DATA } from '@/data/shelterMockData';
+import { MOCK_SUPPLIES_DATA } from '@/data/supplyMockData';
 import {
   Building2,
   MapPin,
@@ -22,6 +25,13 @@ import {
   Phone,
   Shield,
   ArrowRight,
+  Home,
+  Package,
+  Droplets,
+  Utensils,
+  HeartPulse,
+  Bed,
+  TrendingUp,
 } from 'lucide-react';
 
 function DistrictOperationsContent() {
@@ -35,6 +45,7 @@ function DistrictOperationsContent() {
 
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [teams, setTeams] = useState<ResponseTeam[]>([]);
+  const [shelters, setShelters] = useState<Shelter[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -88,12 +99,14 @@ function DistrictOperationsContent() {
     }
   }, [availableDistricts, selectedDistrict]);
 
+  const [supplies, setSupplies] = useState<Supply[]>([]);
+
   const loadDistrictData = async () => {
     if (!selectedState || !selectedDistrict) return;
     setLoading(true);
     setError(null);
     try {
-      const [incidentsRes, teamsRes] = await Promise.all([
+      const [incidentsRes, teamsRes, sheltersRes, suppliesRes] = await Promise.all([
         fetchFromApi<Incident[]>(
           `${API_ENDPOINTS.INCIDENTS}?state=${encodeURIComponent(selectedState)}&district=${encodeURIComponent(
             selectedDistrict
@@ -101,6 +114,16 @@ function DistrictOperationsContent() {
         ),
         fetchFromApi<ResponseTeam[]>(
           `${API_ENDPOINTS.TEAMS}?state=${encodeURIComponent(selectedState)}&district=${encodeURIComponent(
+            selectedDistrict
+          )}`
+        ),
+        fetchFromApi<Shelter[]>(
+          `${API_ENDPOINTS.SHELTERS}?state=${encodeURIComponent(selectedState)}&district=${encodeURIComponent(
+            selectedDistrict
+          )}`
+        ),
+        fetchFromApi<Supply[]>(
+          `${API_ENDPOINTS.SUPPLIES}?state=${encodeURIComponent(selectedState)}&district=${encodeURIComponent(
             selectedDistrict
           )}`
         ),
@@ -119,7 +142,43 @@ function DistrictOperationsContent() {
           : (teamsRes.data as any).teams || [];
         setTeams(teamList);
       }
+
+      if (sheltersRes.success && sheltersRes.data && Array.isArray(sheltersRes.data)) {
+        setShelters(sheltersRes.data);
+      } else {
+        const fallback = MOCK_SHELTERS_DATA.filter(
+          (s) =>
+            s.state.toLowerCase() === selectedState.toLowerCase() &&
+            s.district.toLowerCase() === selectedDistrict.toLowerCase()
+        );
+        setShelters(fallback.length > 0 ? fallback : MOCK_SHELTERS_DATA);
+      }
+
+      if (suppliesRes.success && suppliesRes.data && Array.isArray(suppliesRes.data)) {
+        setSupplies(suppliesRes.data);
+      } else {
+        const fallbackSupplies = MOCK_SUPPLIES_DATA.filter(
+          (s) =>
+            s.state.toLowerCase() === selectedState.toLowerCase() &&
+            s.district.toLowerCase() === selectedDistrict.toLowerCase()
+        );
+        setSupplies(fallbackSupplies.length > 0 ? fallbackSupplies : MOCK_SUPPLIES_DATA);
+      }
     } catch (err: any) {
+      const fallback = MOCK_SHELTERS_DATA.filter(
+        (s) =>
+          s.state.toLowerCase() === selectedState.toLowerCase() &&
+          s.district.toLowerCase() === selectedDistrict.toLowerCase()
+      );
+      setShelters(fallback.length > 0 ? fallback : MOCK_SHELTERS_DATA);
+
+      const fallbackSupplies = MOCK_SUPPLIES_DATA.filter(
+        (s) =>
+          s.state.toLowerCase() === selectedState.toLowerCase() &&
+          s.district.toLowerCase() === selectedDistrict.toLowerCase()
+      );
+      setSupplies(fallbackSupplies.length > 0 ? fallbackSupplies : MOCK_SUPPLIES_DATA);
+
       setError(err.message || 'Failed to load district operational data.');
     } finally {
       setLoading(false);
@@ -135,6 +194,99 @@ function DistrictOperationsContent() {
   const activeIncidents = incidents.filter((i) => i.status !== 'resolved' && i.status !== 'closed');
   const criticalIncidents = activeIncidents.filter((i) => i.severity === 'critical');
   const activeTeams = teams.filter((t) => t.status === 'available' || t.status === 'busy');
+
+  // Compute District Shelter Stats
+  const shelterStats = useMemo(() => {
+    let total = shelters.length;
+    let active = 0;
+    let totalCap = 0;
+    let totalOcc = 0;
+    let nearCap = 0;
+    let full = 0;
+
+    shelters.forEach((s) => {
+      if (s.isActive !== false) active++;
+      const cap = s.capacity || 0;
+      const occ = s.currentOccupancy !== undefined ? s.currentOccupancy : s.occupancy || 0;
+      totalCap += cap;
+      totalOcc += occ;
+
+      const st = getShelterStatus(s);
+      if (st === 'near_capacity') nearCap++;
+      if (st === 'full') full++;
+    });
+
+    const avail = Math.max(0, totalCap - totalOcc);
+    const occPct = totalCap > 0 ? Math.round((totalOcc / totalCap) * 100) : 0;
+
+    return { total, active, totalCap, totalOcc, avail, nearCap, full, occPct };
+  }, [shelters]);
+
+  // Compute District Relief Supply Metrics
+  const supplyStats = useMemo(() => {
+    let total = supplies.length;
+    let availableCount = 0;
+    let lowCount = 0;
+    let criticalCount = 0;
+    let outOfStockCount = 0;
+
+    let waterQty = 0;
+    let waterUnit = 'L';
+    let foodQty = 0;
+    let foodUnit = 'kits';
+    let medicineQty = 0;
+    let medicineUnit = 'kits';
+    let blanketQty = 0;
+
+    let waterStatus = 'AVAILABLE';
+    let foodStatus = 'AVAILABLE';
+    let medicineStatus = 'AVAILABLE';
+
+    supplies.forEach((s) => {
+      if (s.status === 'AVAILABLE') availableCount++;
+      else if (s.status === 'LOW') lowCount++;
+      else if (s.status === 'CRITICAL') criticalCount++;
+      else if (s.status === 'OUT_OF_STOCK') outOfStockCount++;
+
+      const cat = s.category.toLowerCase();
+      if (cat === 'water') {
+        waterQty += s.quantity;
+        waterUnit = s.unit;
+        if (s.status === 'CRITICAL' || s.status === 'OUT_OF_STOCK') waterStatus = s.status;
+        else if (s.status === 'LOW' && waterStatus !== 'CRITICAL' && waterStatus !== 'OUT_OF_STOCK') waterStatus = 'LOW';
+      } else if (cat === 'food') {
+        foodQty += s.quantity;
+        foodUnit = s.unit;
+        if (s.status === 'CRITICAL' || s.status === 'OUT_OF_STOCK') foodStatus = s.status;
+        else if (s.status === 'LOW' && foodStatus !== 'CRITICAL' && foodStatus !== 'OUT_OF_STOCK') foodStatus = 'LOW';
+      } else if (cat === 'medicine' || cat === 'first aid') {
+        medicineQty += s.quantity;
+        medicineUnit = s.unit;
+        if (s.status === 'CRITICAL' || s.status === 'OUT_OF_STOCK') medicineStatus = s.status;
+        else if (s.status === 'LOW' && medicineStatus !== 'CRITICAL' && medicineStatus !== 'OUT_OF_STOCK') medicineStatus = 'LOW';
+      } else if (cat === 'blankets') {
+        blanketQty += s.quantity;
+      }
+    });
+
+    return {
+      total,
+      availableCount,
+      lowCount,
+      criticalCount,
+      outOfStockCount,
+      waterQty,
+      waterUnit,
+      waterStatus,
+      foodQty,
+      foodUnit,
+      foodStatus,
+      medicineQty,
+      medicineUnit,
+      medicineStatus,
+      blanketQty,
+    };
+  }, [supplies]);
 
   return (
     <div className="flex flex-col min-h-screen bg-slate-50">
@@ -248,6 +400,201 @@ function DistrictOperationsContent() {
           />
         </div>
 
+        {/* Relief & Shelter Capacity Section */}
+        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div className="flex items-center gap-2">
+              <div className="p-1.5 bg-blue-50 text-blue-600 rounded-lg">
+                <Home className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="font-bold text-sm text-slate-900">
+                  Relief & Shelter Capacity &mdash; {selectedDistrict}
+                </h3>
+                <p className="text-[11px] text-slate-500">
+                  Safe havens, emergency triage camps, and vacant beds in this district
+                </p>
+              </div>
+            </div>
+
+            <Link
+              href="/authority/shelters"
+              className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 self-start sm:self-auto hover:underline"
+            >
+              Manage Shelters <ArrowRight className="w-3 h-3" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span className="text-[10px] font-bold text-slate-500 uppercase block">Total Shelters</span>
+              <span className="text-xl font-bold font-mono text-slate-900 mt-0.5 block">{shelterStats.total}</span>
+            </div>
+            <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span className="text-[10px] font-bold text-slate-500 uppercase block">Active Camps</span>
+              <span className="text-xl font-bold font-mono text-emerald-600 mt-0.5 block">{shelterStats.active}</span>
+            </div>
+            <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span className="text-[10px] font-bold text-slate-500 uppercase block">Total Capacity</span>
+              <span className="text-xl font-bold font-mono text-slate-900 mt-0.5 block">{shelterStats.totalCap.toLocaleString()}</span>
+            </div>
+            <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span className="text-[10px] font-bold text-slate-500 uppercase block">Available Beds</span>
+              <span className="text-xl font-bold font-mono text-emerald-700 mt-0.5 block">{shelterStats.avail.toLocaleString()}</span>
+            </div>
+            <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span className="text-[10px] font-bold text-slate-500 uppercase block">Near Cap (&gt;85%)</span>
+              <span className="text-xl font-bold font-mono text-amber-600 mt-0.5 block">{shelterStats.nearCap}</span>
+            </div>
+            <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span className="text-[10px] font-bold text-slate-500 uppercase block">Full Shelters</span>
+              <span className="text-xl font-bold font-mono text-red-600 mt-0.5 block">{shelterStats.full}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* RELIEF SUPPLY STATUS SECTION */}
+        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div className="flex items-center gap-2">
+              <div className="p-1.5 bg-blue-50 text-blue-600 rounded-lg">
+                <Package className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="font-bold text-sm text-slate-900">
+                  Relief Supply Status & Readiness &mdash; {selectedDistrict}
+                </h3>
+                <p className="text-[11px] text-slate-500">
+                  Essential disaster supplies across local relief camps &bull; {supplyStats.total} tracked supply records
+                </p>
+              </div>
+            </div>
+
+            <Link
+              href="/authority/supplies"
+              className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 self-start sm:self-auto hover:underline"
+            >
+              Supply Inventory Hub <ArrowRight className="w-3 h-3" />
+            </Link>
+          </div>
+
+          {/* Key Resource Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {/* Water */}
+            <div className="p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/70 hover:bg-white transition-all space-y-1.5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                  <Droplets className="w-4 h-4 text-blue-600" />
+                  <span>Drinking Water</span>
+                </div>
+                <span
+                  className={`px-2 py-0.5 rounded-full border text-[9px] font-bold uppercase ${getSupplyStatusColor(
+                    supplyStats.waterStatus as any
+                  )}`}
+                >
+                  {getSupplyStatusLabel(supplyStats.waterStatus as any)}
+                </span>
+              </div>
+              <div className="flex items-baseline gap-1 mt-1">
+                <span className="text-xl font-black font-mono text-slate-900">
+                  {supplyStats.waterQty.toLocaleString()}
+                </span>
+                <span className="text-xs font-bold text-slate-500">{supplyStats.waterUnit}</span>
+              </div>
+              <p className="text-[10px] text-slate-400">Available potable reserve in sector</p>
+            </div>
+
+            {/* Food Kits */}
+            <div className="p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/70 hover:bg-white transition-all space-y-1.5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                  <Utensils className="w-4 h-4 text-amber-600" />
+                  <span>Rations & Food</span>
+                </div>
+                <span
+                  className={`px-2 py-0.5 rounded-full border text-[9px] font-bold uppercase ${getSupplyStatusColor(
+                    supplyStats.foodStatus as any
+                  )}`}
+                >
+                  {getSupplyStatusLabel(supplyStats.foodStatus as any)}
+                </span>
+              </div>
+              <div className="flex items-baseline gap-1 mt-1">
+                <span className="text-xl font-black font-mono text-slate-900">
+                  {supplyStats.foodQty.toLocaleString()}
+                </span>
+                <span className="text-xs font-bold text-slate-500">{supplyStats.foodUnit}</span>
+              </div>
+              <p className="text-[10px] text-slate-400">Emergency meal kits & grains</p>
+            </div>
+
+            {/* Medicine */}
+            <div className="p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/70 hover:bg-white transition-all space-y-1.5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                  <HeartPulse className="w-4 h-4 text-red-600" />
+                  <span>Medical / First Aid</span>
+                </div>
+                <span
+                  className={`px-2 py-0.5 rounded-full border text-[9px] font-bold uppercase ${getSupplyStatusColor(
+                    supplyStats.medicineStatus as any
+                  )}`}
+                >
+                  {getSupplyStatusLabel(supplyStats.medicineStatus as any)}
+                </span>
+              </div>
+              <div className="flex items-baseline gap-1 mt-1">
+                <span className="text-xl font-black font-mono text-slate-900">
+                  {supplyStats.medicineQty.toLocaleString()}
+                </span>
+                <span className="text-xs font-bold text-slate-500">{supplyStats.medicineUnit}</span>
+              </div>
+              <p className="text-[10px] text-slate-400">Triage & surgical essentials</p>
+            </div>
+
+            {/* Blankets */}
+            <div className="p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/70 hover:bg-white transition-all space-y-1.5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                  <Bed className="w-4 h-4 text-indigo-600" />
+                  <span>Fleece Blankets</span>
+                </div>
+                <span className="px-2 py-0.5 rounded-full border text-[9px] font-bold uppercase bg-emerald-50 text-emerald-700 border-emerald-200">
+                  Tracked
+                </span>
+              </div>
+              <div className="flex items-baseline gap-1 mt-1">
+                <span className="text-xl font-black font-mono text-slate-900">
+                  {supplyStats.blanketQty.toLocaleString()}
+                </span>
+                <span className="text-xs font-bold text-slate-500">pieces</span>
+              </div>
+              <p className="text-[10px] text-slate-400">Shelter bedding & warmth gear</p>
+            </div>
+          </div>
+
+          {/* Quick Inventory Summary Line */}
+          <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+            <span className="text-slate-400 text-[11px]">Stock Status Overview:</span>
+            <span className="flex items-center gap-1 text-emerald-700">
+              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+              {supplyStats.availableCount} Available
+            </span>
+            <span className="flex items-center gap-1 text-amber-700">
+              <span className="w-2 h-2 rounded-full bg-amber-500" />
+              {supplyStats.lowCount} Low Stock
+            </span>
+            <span className="flex items-center gap-1 text-orange-700">
+              <span className="w-2 h-2 rounded-full bg-orange-500" />
+              {supplyStats.criticalCount} Critical
+            </span>
+            <span className="flex items-center gap-1 text-red-700">
+              <span className="w-2 h-2 rounded-full bg-red-500" />
+              {supplyStats.outOfStockCount} Depleted
+            </span>
+          </div>
+        </div>
+
         {/* Interactive District Operational Map */}
         <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
           <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
@@ -267,6 +614,7 @@ function DistrictOperationsContent() {
             district={selectedDistrict}
             incidents={incidents}
             teams={teams}
+            shelters={shelters}
             height="420px"
           />
         </div>

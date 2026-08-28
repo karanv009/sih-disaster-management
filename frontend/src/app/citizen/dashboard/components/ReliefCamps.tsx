@@ -216,6 +216,31 @@ export default function ReliefCamps() {
                       />
                     </div>
                   </div>
+
+                  {/* Public Relief Supply Availability */}
+                  <div className="pt-2 border-t border-slate-100 space-y-1.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                      Relief Resource Availability
+                    </span>
+                    <div className="grid grid-cols-4 gap-1.5 text-center text-[10px] font-semibold">
+                      <div className="p-1 rounded-lg bg-blue-50/80 border border-blue-100 text-blue-800">
+                        <span className="block font-bold text-[9px] uppercase">Water</span>
+                        <span className="text-[10px] font-bold text-emerald-700">&bull; Available</span>
+                      </div>
+                      <div className="p-1 rounded-lg bg-amber-50/80 border border-amber-100 text-amber-800">
+                        <span className="block font-bold text-[9px] uppercase">Food</span>
+                        <span className="text-[10px] font-bold text-emerald-700">&bull; Available</span>
+                      </div>
+                      <div className="p-1 rounded-lg bg-red-50/80 border border-red-100 text-red-800">
+                        <span className="block font-bold text-[9px] uppercase">Medical</span>
+                        <span className="text-[10px] font-bold text-amber-700">&bull; Limited</span>
+                      </div>
+                      <div className="p-1 rounded-lg bg-indigo-50/80 border border-indigo-100 text-indigo-800">
+                        <span className="block font-bold text-[9px] uppercase">Blankets</span>
+                        <span className="text-[10px] font-bold text-emerald-700">&bull; Available</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs">
@@ -236,9 +261,10 @@ export default function ReliefCamps() {
                       href={`https://www.google.com/maps/search/?api=1&query=${shelter.location.coordinates[1]},${shelter.location.coordinates[0]}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-slate-500 hover:text-slate-800 hover:underline inline-flex items-center gap-1 text-[11px]"
+                      className="px-2.5 py-1 bg-sky-600 hover:bg-sky-700 text-white rounded-lg font-bold inline-flex items-center gap-1 text-[11px] transition-colors"
                     >
-                      Open Directions &rarr;
+                      <Navigation className="w-3 h-3" />
+                      Get Directions
                     </a>
                   )}
                 </div>
