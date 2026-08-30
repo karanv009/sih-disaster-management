@@ -195,7 +195,7 @@ export default function AuthorityDashboardPage() {
   }, [supplies]);
 
   return (
-    <div className="flex flex-col min-h-screen bg-slate-50">
+    <div className="flex flex-col min-h-screen bg-slate-100">
       <AuthorityHeader title="Command Center" subtitle="Monitor and manage emergency operations" />
 
       <main className="flex-1 p-6 space-y-6">
@@ -227,13 +227,13 @@ export default function AuthorityDashboardPage() {
                     icon={Clock}
                     label="Pending Verification"
                     value={stats.pendingVerification}
-                    color="orange"
+                    color="amber"
                   />
                   <StatCard
                     icon={Send}
                     label="Dispatched"
                     value={stats.dispatchedIncidents}
-                    color="purple"
+                    color="indigo"
                   />
                   <StatCard
                     icon={Users}
@@ -251,10 +251,10 @@ export default function AuthorityDashboardPage() {
               )}
             </div>
 
-            {/* Compact Supply Resource Overview */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            {/* Compact Supply Resource Overview (Subtle Blue/Slate Panel) */}
+            <div className="bg-slate-50/90 rounded-2xl border border-slate-200 shadow-xs p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-blue-50 text-blue-600 rounded-xl border border-blue-100 shadow-xs">
+                <div className="p-2.5 bg-blue-50 text-blue-600 rounded-xl border border-blue-200/70 shadow-xs">
                   <Package className="w-5 h-5" />
                 </div>
                 <div>
@@ -267,7 +267,7 @@ export default function AuthorityDashboardPage() {
 
               <div className="flex flex-wrap items-center gap-2.5">
                 {/* Water Metric */}
-                <div className="px-3 py-1.5 bg-slate-50 rounded-xl border border-slate-100 text-xs flex items-center gap-2">
+                <div className="px-3 py-1.5 bg-white rounded-xl border border-slate-200/80 text-xs flex items-center gap-2 shadow-2xs">
                   <Droplets className="w-3.5 h-3.5 text-blue-600" />
                   <div>
                     <span className="text-[10px] text-slate-500 font-bold block">Water</span>
@@ -276,7 +276,7 @@ export default function AuthorityDashboardPage() {
                 </div>
 
                 {/* Food Metric */}
-                <div className="px-3 py-1.5 bg-slate-50 rounded-xl border border-slate-100 text-xs flex items-center gap-2">
+                <div className="px-3 py-1.5 bg-white rounded-xl border border-slate-200/80 text-xs flex items-center gap-2 shadow-2xs">
                   <Utensils className="w-3.5 h-3.5 text-amber-600" />
                   <div>
                     <span className="text-[10px] text-slate-500 font-bold block">Food Kits</span>
@@ -285,7 +285,7 @@ export default function AuthorityDashboardPage() {
                 </div>
 
                 {/* Medicine Metric */}
-                <div className="px-3 py-1.5 bg-slate-50 rounded-xl border border-slate-100 text-xs flex items-center gap-2">
+                <div className="px-3 py-1.5 bg-white rounded-xl border border-slate-200/80 text-xs flex items-center gap-2 shadow-2xs">
                   <HeartPulse className="w-3.5 h-3.5 text-red-600" />
                   <div>
                     <span className="text-[10px] text-slate-500 font-bold block">Medical</span>
@@ -294,7 +294,7 @@ export default function AuthorityDashboardPage() {
                 </div>
 
                 {/* Stock Readiness Badges */}
-                <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-50 rounded-xl border border-slate-100 text-[10px] font-bold">
+                <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white rounded-xl border border-slate-200/80 text-[10px] font-bold shadow-2xs">
                   <span className={centralSupplyMetrics.waterStatus === 'Critical' ? 'text-red-600' : 'text-emerald-700'}>
                     Water: {centralSupplyMetrics.waterStatus}
                   </span>
@@ -318,10 +318,10 @@ export default function AuthorityDashboardPage() {
               </div>
             </div>
 
-            {/* Compact Shelter Resource Overview */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            {/* Compact Shelter Resource Overview (Subtle Emerald/Slate Panel) */}
+            <div className="bg-slate-50/90 rounded-2xl border border-slate-200 shadow-xs p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-blue-50 text-blue-600 rounded-xl border border-blue-100 shadow-xs">
+                <div className="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl border border-emerald-200/70 shadow-xs">
                   <Home className="w-5 h-5" />
                 </div>
                 <div>
@@ -331,19 +331,19 @@ export default function AuthorityDashboardPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                <div className="px-3 py-1.5 bg-slate-50 rounded-xl border border-slate-100 text-center">
+                <div className="px-3 py-1.5 bg-white rounded-xl border border-slate-200/80 text-center shadow-2xs">
                   <span className="text-[10px] text-slate-500 font-bold uppercase block">Total Shelters</span>
                   <span className="text-sm font-bold font-mono text-slate-900">{shelterMetrics.total}</span>
                 </div>
-                <div className="px-3 py-1.5 bg-slate-50 rounded-xl border border-slate-100 text-center">
+                <div className="px-3 py-1.5 bg-white rounded-xl border border-slate-200/80 text-center shadow-2xs">
                   <span className="text-[10px] text-slate-500 font-bold uppercase block">Total Capacity</span>
                   <span className="text-sm font-bold font-mono text-slate-900">{shelterMetrics.totalCap.toLocaleString()}</span>
                 </div>
-                <div className="px-3 py-1.5 bg-emerald-50 rounded-xl border border-emerald-100 text-center">
+                <div className="px-3 py-1.5 bg-emerald-50/80 rounded-xl border border-emerald-200/80 text-center shadow-2xs">
                   <span className="text-[10px] text-emerald-700 font-bold uppercase block">Available Vacancies</span>
                   <span className="text-sm font-bold font-mono text-emerald-700">{shelterMetrics.totalAvail.toLocaleString()}</span>
                 </div>
-                <div className="px-3 py-1.5 bg-amber-50 rounded-xl border border-amber-100 text-center">
+                <div className="px-3 py-1.5 bg-amber-50/80 rounded-xl border border-amber-200/80 text-center shadow-2xs">
                   <span className="text-[10px] text-amber-700 font-bold uppercase block">Capacity Alerts (&gt;85%)</span>
                   <span className="text-sm font-bold font-mono text-amber-700">{shelterMetrics.criticalShortages}</span>
                 </div>
@@ -357,9 +357,9 @@ export default function AuthorityDashboardPage() {
               </div>
             </div>
 
-            {/* Tactical Geospatial Command Map */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 transition-all duration-200 hover:border-slate-300">
-              <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+            {/* Tactical Geospatial Command Map (Visual Anchor) */}
+            <div className="bg-white rounded-2xl border border-slate-300 shadow-sm p-5 transition-all duration-200 hover:shadow-md">
+              <div className="-mx-5 -mt-5 mb-4 p-4 px-5 rounded-t-2xl bg-slate-50 border-b border-slate-200 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                 <div>
                   <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
                     <MapPin className="w-4 h-4 text-blue-600" />
@@ -381,7 +381,7 @@ export default function AuthorityDashboardPage() {
               {/* Left Column - Priority Queue */}
               <div className="lg:col-span-7 xl:col-span-8 flex flex-col">
                 <div className="bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col h-full overflow-hidden transition-all duration-200 hover:border-slate-300">
-                  <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+                  <div className="p-4 px-5 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
                     <div>
                       <h2 className="text-base font-bold text-slate-800">Incident Priority Queue</h2>
                       <p className="text-xs text-slate-500">Most critical active incidents requiring attention</p>
@@ -407,7 +407,7 @@ export default function AuthorityDashboardPage() {
                       </div>
                     ) : (
                       <table className="w-full text-left border-collapse">
-                        <thead className="bg-slate-50/75 text-slate-500 text-[11px] uppercase font-bold tracking-wider">
+                        <thead className="bg-slate-100/75 text-slate-500 text-[11px] uppercase font-bold tracking-wider border-b border-slate-200">
                           <tr>
                             <th className="px-5 py-3 whitespace-nowrap">Priority</th>
                             <th className="px-5 py-3 whitespace-nowrap">Incident</th>
@@ -425,7 +425,7 @@ export default function AuthorityDashboardPage() {
                                 key={incident._id}
                                 className={`transition-colors duration-150 group ${
                                   isCritical
-                                    ? 'bg-red-50/30 hover:bg-red-50/60'
+                                    ? 'bg-red-50/40 hover:bg-red-50/70'
                                     : 'hover:bg-slate-50/80'
                                 }`}
                               >
@@ -486,7 +486,7 @@ export default function AuthorityDashboardPage() {
               <div className="lg:col-span-5 xl:col-span-4 flex flex-col space-y-6">
                 {/* Response Operations Summary */}
                 <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 transition-all duration-200 hover:border-slate-300">
-                  <h2 className="text-base font-bold text-slate-800 mb-3.5 flex items-center gap-2">
+                  <h2 className="text-base font-bold text-slate-900 mb-3.5 flex items-center gap-2">
                     <TrendingUp className="w-4 h-4 text-blue-600" />
                     Response Operations
                   </h2>
@@ -498,7 +498,7 @@ export default function AuthorityDashboardPage() {
                     </div>
                   ) : (
                     <div className="space-y-2.5">
-                      <div className="flex items-center justify-between p-3 rounded-xl bg-emerald-50/60 border border-emerald-100/80 transition-all duration-150 hover:bg-emerald-50">
+                      <div className="flex items-center justify-between p-3 rounded-xl bg-emerald-50/50 border border-emerald-200/70 transition-all duration-150 hover:bg-emerald-50/80">
                         <div className="flex items-center gap-2.5">
                           <PulsingDot variant="live" size="sm" />
                           <span className="text-xs font-semibold text-emerald-900">Available Teams</span>
@@ -506,15 +506,15 @@ export default function AuthorityDashboardPage() {
                         <span className="text-base font-bold text-emerald-700">{stats.activeResponseTeams}</span>
                       </div>
                       
-                      <div className="flex items-center justify-between p-3 rounded-xl bg-purple-50/60 border border-purple-100/80 transition-all duration-150 hover:bg-purple-50">
+                      <div className="flex items-center justify-between p-3 rounded-xl bg-indigo-50/50 border border-indigo-200/70 transition-all duration-150 hover:bg-indigo-50/80">
                         <div className="flex items-center gap-2.5">
-                          <span className="w-2 h-2 rounded-full bg-purple-500" />
-                          <span className="text-xs font-semibold text-purple-900">Active Dispatches</span>
+                          <span className="w-2 h-2 rounded-full bg-indigo-500" />
+                          <span className="text-xs font-semibold text-indigo-900">Active Dispatches</span>
                         </div>
-                        <span className="text-base font-bold text-purple-700">{stats.dispatchedIncidents}</span>
+                        <span className="text-base font-bold text-indigo-700">{stats.dispatchedIncidents}</span>
                       </div>
                       
-                      <div className="flex items-center justify-between p-3 rounded-xl bg-blue-50/60 border border-blue-100/80 transition-all duration-150 hover:bg-blue-50">
+                      <div className="flex items-center justify-between p-3 rounded-xl bg-blue-50/50 border border-blue-200/70 transition-all duration-150 hover:bg-blue-50/80">
                         <div className="flex items-center gap-2.5">
                           <span className="w-2 h-2 rounded-full bg-blue-500" />
                           <span className="text-xs font-semibold text-blue-900">In Action</span>
@@ -526,8 +526,8 @@ export default function AuthorityDashboardPage() {
                 </div>
 
                 {/* Recent Activity Feed */}
-                <div className="bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col flex-1 max-h-[480px] transition-all duration-200 hover:border-slate-300">
-                  <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+                <div className="bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col flex-1 max-h-[480px] overflow-hidden transition-all duration-200 hover:border-slate-300">
+                  <div className="p-4 px-5 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
                     <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
                       <Activity className="w-4 h-4 text-slate-500" />
                       Live Activity Feed
@@ -559,7 +559,7 @@ export default function AuthorityDashboardPage() {
                       <div className="relative space-y-5 before:absolute before:inset-0 before:ml-[14px] before:-translate-x-px before:h-full before:w-0.5 before:bg-slate-100">
                         {activities.map((activity) => (
                           <div key={activity._id} className="relative flex items-start gap-3.5 group">
-                            <div className="relative z-10 w-7 h-7 rounded-full bg-white border border-slate-200 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                            <div className="relative z-10 w-7 h-7 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
                               {getActivityIcon(activity.action)}
                             </div>
                             <div className="min-w-0 flex-1">

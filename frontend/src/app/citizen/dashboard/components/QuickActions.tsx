@@ -125,54 +125,54 @@ export default function QuickActions({ onToggleReliefCamps, onSOSSuccess }: Quic
           onClick={() => {
             document.getElementById('report-incident')?.scrollIntoView({ behavior: 'smooth' });
           }}
-          className="group rounded-2xl border border-red-200/80 bg-red-50/50 p-6 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-red-300 active:scale-[0.99]"
+          className="group rounded-2xl border border-red-200/90 bg-red-50/40 p-6 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-red-300/90 hover:bg-red-50/70 active:scale-[0.99] shadow-xs"
         >
-          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-red-100 text-red-600 transition-transform duration-200 group-hover:scale-105">
+          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-red-100/90 text-red-600 border border-red-200/70 transition-transform duration-200 group-hover:scale-105 shadow-2xs">
             <AlertTriangle className="h-6 w-6" />
           </div>
 
-          <h4 className="font-bold text-slate-900">Report an Incident</h4>
+          <h4 className="font-bold text-base text-slate-900">Report an Incident</h4>
 
-          <p className="mt-2 text-sm leading-5 text-slate-600">
-            Report a disaster or emergency with location and severity details.
+          <p className="mt-2 text-xs leading-5 text-slate-600">
+            Submit critical disaster alerts with GPS coordinates, photos, and severity classification.
           </p>
 
-          <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-red-600 transition-transform duration-200 group-hover:translate-x-0.5">
-            Report now <ArrowRight className="w-4 h-4" />
+          <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-red-600 transition-transform duration-200 group-hover:translate-x-0.5">
+            Report now <ArrowRight className="w-3.5 h-3.5" />
           </span>
         </button>
 
-        {/* SOS Alert */}
+        {/* SOS Alert (Strongest Visual Emphasis) */}
         <button
           type="button"
           disabled={isSendingSOS}
           onClick={handleSendSOS}
-          className="group relative rounded-2xl border border-orange-200/90 bg-orange-50/60 p-6 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-orange-300 active:scale-[0.99] disabled:opacity-60 overflow-hidden"
+          className="group relative rounded-2xl border-2 border-red-400/80 bg-gradient-to-br from-red-50 via-orange-50/40 to-red-50/60 p-6 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:border-red-500 active:scale-[0.99] disabled:opacity-60 overflow-hidden shadow-xs"
         >
           <div className="mb-4 flex items-center justify-between">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-100 text-orange-600 transition-transform duration-200 group-hover:scale-105 shadow-xs">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-600 text-white transition-transform duration-200 group-hover:scale-105 shadow-sm shadow-red-500/30">
               {isSendingSOS ? (
-                <Loader2 className="h-6 w-6 animate-spin text-orange-600" />
+                <Loader2 className="h-6 w-6 animate-spin text-white" />
               ) : (
                 <Siren className="h-6 w-6" />
               )}
             </div>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700 border border-red-200">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-red-100 text-red-700 border border-red-300 shadow-2xs">
               <PulsingDot variant="critical" size="sm" />
-              Emergency
+              Critical SOS
             </span>
           </div>
 
-          <h4 className="font-bold text-slate-900">
+          <h4 className="font-bold text-base text-slate-900">
             {isSendingSOS ? 'Broadcasting SOS...' : 'Emergency SOS'}
           </h4>
 
-          <p className="mt-2 text-sm leading-5 text-slate-600">
-            Send an emergency alert with your current location in a single tap.
+          <p className="mt-2 text-xs leading-5 text-slate-700">
+            Instantly broadcast an SOS alert with your real-time coordinates to first responders.
           </p>
 
-          <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-orange-600 transition-transform duration-200 group-hover:translate-x-0.5">
-            {isSendingSOS ? 'Locating & Dispatching...' : 'Send SOS'} <ArrowRight className="w-4 h-4" />
+          <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-red-700 transition-transform duration-200 group-hover:translate-x-0.5">
+            {isSendingSOS ? 'Locating & Dispatching...' : 'Dispatch SOS Now'} <ArrowRight className="w-3.5 h-3.5" />
           </span>
         </button>
 
@@ -187,20 +187,20 @@ export default function QuickActions({ onToggleReliefCamps, onSOSSuccess }: Quic
               document.getElementById('relief-camps')?.scrollIntoView({ behavior: 'smooth' });
             }, 50);
           }}
-          className="group rounded-2xl border border-blue-200/80 bg-blue-50/50 p-6 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-blue-300 active:scale-[0.99]"
+          className="group rounded-2xl border border-blue-200/90 bg-blue-50/40 p-6 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-blue-300/90 hover:bg-blue-50/70 active:scale-[0.99] shadow-xs"
         >
-          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-blue-600 transition-transform duration-200 group-hover:scale-105">
+          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100/90 text-blue-600 border border-blue-200/70 transition-transform duration-200 group-hover:scale-105 shadow-2xs">
             <MapPin className="h-6 w-6" />
           </div>
 
-          <h4 className="font-bold text-slate-900">Find Relief Camps</h4>
+          <h4 className="font-bold text-base text-slate-900">Find Relief Camps</h4>
 
-          <p className="mt-2 text-sm leading-5 text-slate-600">
-            Find nearby shelters and relief camps based on your location.
+          <p className="mt-2 text-xs leading-5 text-slate-600">
+            Locate nearby designated safe havens, medical shelters, and relief distribution zones.
           </p>
 
-          <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-blue-600 transition-transform duration-200 group-hover:translate-x-0.5">
-            Find nearby <ArrowRight className="w-4 h-4" />
+          <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 transition-transform duration-200 group-hover:translate-x-0.5">
+            Find nearby <ArrowRight className="w-3.5 h-3.5" />
           </span>
         </button>
       </div>

@@ -149,20 +149,23 @@ export default function ReportIncident({ onIncidentReported }: ReportIncidentPro
   return (
     <section
       id="report-incident"
-      className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm md:p-8"
+      className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs md:p-8"
     >
       {/* Header */}
       <div className="mb-6">
-        <p className="text-xs font-bold uppercase tracking-[0.15em] text-red-600">
-          Emergency Reporting
-        </p>
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-bold uppercase tracking-[0.15em] text-red-600 flex items-center gap-1.5">
+            <Camera className="w-3.5 h-3.5 text-red-500" />
+            Citizen Emergency Dispatch Link
+          </span>
+        </div>
 
         <h3 className="mt-1 text-2xl font-black text-slate-900">
           Report an Incident
         </h3>
 
-        <p className="mt-1 text-sm text-slate-500">
-          Provide situational details below so district authorities can verify, prioritize, and dispatch response teams.
+        <p className="mt-1 text-xs text-slate-500 font-medium">
+          Provide situational details below so district authorities can verify, prioritize, and dispatch response teams immediately.
         </p>
       </div>
 
@@ -182,159 +185,162 @@ export default function ReportIncident({ onIncidentReported }: ReportIncidentPro
 
       {/* Form */}
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        {/* Title */}
-        <div>
-          <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
-            Incident Title
-          </label>
+        {/* Section 1: Basic Incident Info */}
+        <div className="p-5 rounded-2xl bg-slate-50/70 border border-slate-200/80 space-y-4">
+          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">1. Incident Overview</h4>
 
-          <input
-            type="text"
-            placeholder="e.g. Severe waterlogging near Central Bridge"
-            {...register('title')}
-            className={`w-full rounded-xl border px-4 py-3 text-sm outline-none transition-all duration-200 ${
-              errors.title
-                ? 'border-red-400 bg-red-50 focus:ring-2 focus:ring-red-200'
-                : 'border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white focus:border-blue-500 focus:ring-3 focus:ring-blue-100'
-            }`}
-          />
-
-          {errors.title && (
-            <p className="mt-1 text-xs text-red-600 font-medium">{errors.title.message}</p>
-          )}
-        </div>
-
-        {/* Description */}
-        <div>
-          <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
-            Description & Ground Situation
-          </label>
-
-          <textarea
-            rows={4}
-            placeholder="Describe what is happening, immediate hazards, trapped civilians, or assistance needed..."
-            {...register('description')}
-            className={`w-full resize-none rounded-xl border px-4 py-3 text-sm outline-none transition-all duration-200 ${
-              errors.description
-                ? 'border-red-400 bg-red-50 focus:ring-2 focus:ring-red-200'
-                : 'border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white focus:border-blue-500 focus:ring-3 focus:ring-blue-100'
-            }`}
-          />
-
-          {errors.description && (
-            <p className="mt-1 text-xs text-red-600 font-medium">{errors.description.message}</p>
-          )}
-        </div>
-
-        {/* State & District Grid */}
-        <div className="grid gap-5 md:grid-cols-2">
-          {/* State */}
+          {/* Title */}
           <div>
             <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
-              State
+              Incident Title
             </label>
 
             <input
               type="text"
-              placeholder="e.g. Maharashtra"
-              {...register('state')}
+              placeholder="e.g. Severe waterlogging near Central Bridge"
+              {...register('title')}
               className={`w-full rounded-xl border px-4 py-3 text-sm outline-none transition-all duration-200 ${
-                errors.state
+                errors.title
                   ? 'border-red-400 bg-red-50 focus:ring-2 focus:ring-red-200'
-                  : 'border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white focus:border-blue-500 focus:ring-3 focus:ring-blue-100'
+                  : 'border-slate-200 bg-white hover:border-slate-300 focus:border-red-500 focus:ring-3 focus:ring-red-100'
               }`}
             />
 
-            {errors.state && (
-              <p className="mt-1 text-xs text-red-600 font-medium">{errors.state.message}</p>
+            {errors.title && (
+              <p className="mt-1 text-xs text-red-600 font-medium">{errors.title.message}</p>
             )}
           </div>
 
-          {/* District */}
+          {/* Description */}
           <div>
             <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
-              District
+              Description & Ground Situation
             </label>
 
-            <input
-              type="text"
-              placeholder="e.g. Pune"
-              {...register('district')}
-              className={`w-full rounded-xl border px-4 py-3 text-sm outline-none transition-all duration-200 ${
-                errors.district
+            <textarea
+              rows={3}
+              placeholder="Describe what is happening, immediate hazards, trapped civilians, or assistance needed..."
+              {...register('description')}
+              className={`w-full resize-none rounded-xl border px-4 py-3 text-sm outline-none transition-all duration-200 ${
+                errors.description
                   ? 'border-red-400 bg-red-50 focus:ring-2 focus:ring-red-200'
-                  : 'border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white focus:border-blue-500 focus:ring-3 focus:ring-blue-100'
+                  : 'border-slate-200 bg-white hover:border-slate-300 focus:border-red-500 focus:ring-3 focus:ring-red-100'
               }`}
             />
 
-            {errors.district && (
-              <p className="mt-1 text-xs text-red-600 font-medium">{errors.district.message}</p>
+            {errors.description && (
+              <p className="mt-1 text-xs text-red-600 font-medium">{errors.description.message}</p>
             )}
+          </div>
+
+          {/* State & District Grid */}
+          <div className="grid gap-4 md:grid-cols-2">
+            {/* State */}
+            <div>
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
+                State
+              </label>
+
+              <input
+                type="text"
+                placeholder="e.g. Maharashtra"
+                {...register('state')}
+                className={`w-full rounded-xl border px-4 py-3 text-sm outline-none transition-all duration-200 ${
+                  errors.state
+                    ? 'border-red-400 bg-red-50 focus:ring-2 focus:ring-red-200'
+                    : 'border-slate-200 bg-white hover:border-slate-300 focus:border-red-500 focus:ring-3 focus:ring-red-100'
+                }`}
+              />
+
+              {errors.state && (
+                <p className="mt-1 text-xs text-red-600 font-medium">{errors.state.message}</p>
+              )}
+            </div>
+
+            {/* District */}
+            <div>
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
+                District
+              </label>
+
+              <input
+                type="text"
+                placeholder="e.g. Pune"
+                {...register('district')}
+                className={`w-full rounded-xl border px-4 py-3 text-sm outline-none transition-all duration-200 ${
+                  errors.district
+                    ? 'border-red-400 bg-red-50 focus:ring-2 focus:ring-red-200'
+                    : 'border-slate-200 bg-white hover:border-slate-300 focus:border-red-500 focus:ring-3 focus:ring-red-100'
+                }`}
+              />
+
+              {errors.district && (
+                <p className="mt-1 text-xs text-red-600 font-medium">{errors.district.message}</p>
+              )}
+            </div>
+          </div>
+
+          {/* Type + Severity Grid */}
+          <div className="grid gap-4 md:grid-cols-2">
+            {/* Disaster Type */}
+            <div>
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
+                Disaster Category
+              </label>
+
+              <select
+                {...register('type')}
+                className={`w-full rounded-xl border px-4 py-3 text-sm outline-none transition-all duration-200 cursor-pointer ${
+                  errors.type
+                    ? 'border-red-400 bg-red-50 focus:ring-2 focus:ring-red-200'
+                    : 'border-slate-200 bg-white hover:border-slate-300 focus:border-red-500 focus:ring-3 focus:ring-red-100'
+                }`}
+              >
+                <option value="flood">Flood / Waterlogging</option>
+                <option value="earthquake">Earthquake</option>
+                <option value="fire">Fire Outbreak</option>
+                <option value="cyclone">Cyclone / Storm</option>
+                <option value="landslide">Landslide</option>
+                <option value="other">Other Emergency</option>
+              </select>
+
+              {errors.type && (
+                <p className="mt-1 text-xs text-red-600 font-medium">{errors.type.message}</p>
+              )}
+            </div>
+
+            {/* Severity */}
+            <div>
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
+                Reported Severity Level
+              </label>
+
+              <select
+                {...register('severity')}
+                className={`w-full rounded-xl border px-4 py-3 text-sm outline-none transition-all duration-200 cursor-pointer ${
+                  errors.severity
+                    ? 'border-red-400 bg-red-50 focus:ring-2 focus:ring-red-200'
+                    : 'border-slate-200 bg-white hover:border-slate-300 focus:border-red-500 focus:ring-3 focus:ring-red-100'
+                }`}
+              >
+                <option value="low">Low (Minor disruption)</option>
+                <option value="medium">Medium (Moderate impact)</option>
+                <option value="high">High (Immediate danger to life/property)</option>
+              </select>
+
+              {errors.severity && (
+                <p className="mt-1 text-xs text-red-600 font-medium">{errors.severity.message}</p>
+              )}
+            </div>
           </div>
         </div>
 
-        {/* Type + Severity Grid */}
-        <div className="grid gap-5 md:grid-cols-2">
-          {/* Disaster Type */}
-          <div>
-            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
-              Disaster Category
-            </label>
+        {/* Section 2: Evidence Photo */}
+        <div className="p-5 rounded-2xl bg-slate-50/70 border border-slate-200/80 space-y-3">
+          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">2. Photo Evidence (Optional)</h4>
 
-            <select
-              {...register('type')}
-              className={`w-full rounded-xl border px-4 py-3 text-sm outline-none transition-all duration-200 cursor-pointer ${
-                errors.type
-                  ? 'border-red-400 bg-red-50 focus:ring-2 focus:ring-red-200'
-                  : 'border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white focus:border-blue-500 focus:ring-3 focus:ring-blue-100'
-              }`}
-            >
-              <option value="flood">Flood / Waterlogging</option>
-              <option value="earthquake">Earthquake</option>
-              <option value="fire">Fire Outbreak</option>
-              <option value="cyclone">Cyclone / Storm</option>
-              <option value="landslide">Landslide</option>
-              <option value="other">Other Emergency</option>
-            </select>
-
-            {errors.type && (
-              <p className="mt-1 text-xs text-red-600 font-medium">{errors.type.message}</p>
-            )}
-          </div>
-
-          {/* Severity */}
-          <div>
-            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
-              Reported Severity Level
-            </label>
-
-            <select
-              {...register('severity')}
-              className={`w-full rounded-xl border px-4 py-3 text-sm outline-none transition-all duration-200 cursor-pointer ${
-                errors.severity
-                  ? 'border-red-400 bg-red-50 focus:ring-2 focus:ring-red-200'
-                  : 'border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white focus:border-blue-500 focus:ring-3 focus:ring-blue-100'
-              }`}
-            >
-              <option value="low">Low (Minor disruption)</option>
-              <option value="medium">Medium (Moderate impact)</option>
-              <option value="high">High (Immediate danger to property/life)</option>
-            </select>
-
-            {errors.severity && (
-              <p className="mt-1 text-xs text-red-600 font-medium">{errors.severity.message}</p>
-            )}
-          </div>
-        </div>
-
-        {/* Photo Upload Area */}
-        <div>
-          <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
-            Photo Evidence (Optional)
-          </label>
-
-          <label className="group flex cursor-pointer items-center gap-3.5 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 px-5 py-4 transition-all duration-200 hover:border-blue-400 hover:bg-blue-50/30">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-slate-500 shadow-xs border border-slate-200/80 transition-transform duration-200 group-hover:scale-105">
+          <label className="group flex cursor-pointer items-center gap-3.5 rounded-2xl border-2 border-dashed border-slate-200 bg-white px-5 py-4 transition-all duration-200 hover:border-blue-400 hover:bg-blue-50/20">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-500 shadow-2xs border border-slate-200 transition-transform duration-200 group-hover:scale-105">
               <UploadCloud className="h-5 w-5 text-blue-600" />
             </div>
 
@@ -376,24 +382,22 @@ export default function ReportIncident({ onIncidentReported }: ReportIncidentPro
           )}
         </div>
 
-        {/* Location Detection */}
-        <div>
-          <div className="mb-2 flex items-center justify-between">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
-              GPS Location Coordinates
-            </label>
+        {/* Section 3: GPS Coordinates */}
+        <div className="p-5 rounded-2xl bg-slate-50/70 border border-slate-200/80 space-y-3">
+          <div className="flex items-center justify-between">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">3. GPS Location Coordinates</h4>
 
             <button
               type="button"
               onClick={detectLocation}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 transition-colors px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200"
             >
               <MapPin className="h-3.5 w-3.5" />
-              Auto-detect GPS Location
+              Auto-detect GPS
             </button>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs text-slate-600">
+          <div className="rounded-xl border border-slate-200 bg-white p-4 text-xs text-slate-600">
             {location ? (
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-4">
@@ -423,8 +427,8 @@ export default function ReportIncident({ onIncidentReported }: ReportIncidentPro
               </div>
             ) : (
               <div className="flex items-center gap-2 text-slate-400">
-                <MapPin className="h-4 w-4" />
-                <span>Click &quot;Auto-detect GPS Location&quot; above to link coordinates to this report.</span>
+                <MapPin className="h-4 w-4 text-slate-400" />
+                <span>Click &quot;Auto-detect GPS&quot; above to link coordinates to this report.</span>
               </div>
             )}
           </div>
@@ -440,11 +444,11 @@ export default function ReportIncident({ onIncidentReported }: ReportIncidentPro
           )}
         </div>
 
-        {/* Submit Button */}
+        {/* Submit Button (Clear Red Primary Action) */}
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] px-5 py-3.5 text-sm font-bold text-white shadow-sm transition-all duration-200 disabled:opacity-50 flex items-center justify-center gap-2"
+          className="w-full rounded-xl bg-red-600 hover:bg-red-700 active:scale-[0.99] px-5 py-3.5 text-sm font-bold text-white shadow-sm shadow-red-500/20 transition-all duration-200 disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
         >
           {isSubmitting ? (
             <>

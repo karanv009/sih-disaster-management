@@ -50,10 +50,10 @@ export default function IncidentSummary({
     <section>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {/* Total Filed */}
-        <div className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-slate-300">
+        <div className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm hover:border-slate-300">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-semibold uppercase tracking-wider">My Submissions</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition-transform duration-200 group-hover:scale-105">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-600">My Submissions</span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600 border border-slate-200 transition-transform duration-200 group-hover:scale-105 shadow-2xs">
               <FileText className="h-4 w-4" />
             </div>
           </div>
@@ -66,10 +66,10 @@ export default function IncidentSummary({
         </div>
 
         {/* Pending Triage */}
-        <div className="group rounded-2xl border border-amber-200/80 bg-amber-50/40 p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-amber-300">
+        <div className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm hover:border-amber-300">
           <div className="flex items-center justify-between text-amber-700">
-            <span className="text-xs font-semibold uppercase tracking-wider">Pending Triage</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100/80 text-amber-700 transition-transform duration-200 group-hover:scale-105">
+            <span className="text-xs font-bold uppercase tracking-wider text-amber-800">Pending Triage</span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600 border border-amber-200/80 transition-transform duration-200 group-hover:scale-105 shadow-2xs">
               <Clock className="h-4 w-4" />
             </div>
           </div>
@@ -82,10 +82,10 @@ export default function IncidentSummary({
         </div>
 
         {/* Verified */}
-        <div className="group rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-emerald-300">
+        <div className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm hover:border-emerald-300">
           <div className="flex items-center justify-between text-emerald-700">
-            <span className="text-xs font-semibold uppercase tracking-wider">Verified</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-100/80 text-emerald-700 transition-transform duration-200 group-hover:scale-105">
+            <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">Verified</span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200/80 transition-transform duration-200 group-hover:scale-105 shadow-2xs">
               <UserCheck className="h-4 w-4" />
             </div>
           </div>
@@ -98,10 +98,10 @@ export default function IncidentSummary({
         </div>
 
         {/* Assigned */}
-        <div className="group rounded-2xl border border-blue-200/80 bg-blue-50/40 p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-blue-300">
+        <div className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm hover:border-blue-300">
           <div className="flex items-center justify-between text-blue-700">
-            <span className="text-xs font-semibold uppercase tracking-wider">Dispatched</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100/80 text-blue-700 transition-transform duration-200 group-hover:scale-105">
+            <span className="text-xs font-bold uppercase tracking-wider text-blue-800">Dispatched</span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600 border border-blue-200/80 transition-transform duration-200 group-hover:scale-105 shadow-2xs">
               <ShieldCheck className="h-4 w-4" />
             </div>
           </div>
@@ -109,7 +109,7 @@ export default function IncidentSummary({
             <span className="text-2xl font-black text-blue-900 tracking-tight">
               <CountUpNumber value={assignedCount} />
             </span>
-            <span className="text-[11px] text-blue-700 font-medium">Active & resolved</span>
+            <span className="text-[11px] text-blue-700 font-medium">Active squad</span>
           </div>
         </div>
       </div>

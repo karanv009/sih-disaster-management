@@ -244,7 +244,7 @@ export default function CitizenMapClient({
   const activeAlert = alerts && alerts.length > 0 ? alerts[0] : null;
 
   return (
-    <section className={`relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm md:p-6 ${className}`}>
+    <section className={`relative overflow-hidden rounded-3xl border border-slate-300 bg-white p-5 shadow-sm md:p-6 transition-all duration-200 hover:shadow-md ${className}`}>
       {/* ─── Section Header ─── */}
       <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
@@ -260,7 +260,7 @@ export default function CitizenMapClient({
           <h3 className="mt-0.5 text-xl font-black text-slate-900">
             Nearby Disasters & Safe Shelters
           </h3>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="mt-0.5 text-xs text-slate-500 font-medium">
             Live community hazards, distance markers, and certified municipal evacuation shelters in your vicinity.
           </p>
         </div>
@@ -275,6 +275,53 @@ export default function CitizenMapClient({
           <Crosshair className={`w-3.5 h-3.5 text-blue-600 ${isLocating ? 'animate-spin' : ''}`} />
           {isLocating ? 'Detecting GPS...' : 'My Location'}
         </button>
+      </div>
+
+      {/* ─── Safety Snapshot Status Strip ─── */}
+      <div className="mb-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div className="p-2.5 rounded-xl bg-slate-50/80 border border-slate-200 flex items-center gap-2 shadow-2xs">
+          <div className="p-1.5 rounded-lg bg-red-100/80 text-red-600">
+            <AlertTriangle className="w-3.5 h-3.5" />
+          </div>
+          <div>
+            <span className="text-[10px] font-bold text-slate-500 block uppercase tracking-tight">Critical Hazards</span>
+            <span className="text-xs font-black text-slate-900 font-mono">
+              {incidents.filter((i) => i.severity === 'critical' || i.isSOS).length} Active
+            </span>
+          </div>
+        </div>
+
+        <div className="p-2.5 rounded-xl bg-slate-50/80 border border-slate-200 flex items-center gap-2 shadow-2xs">
+          <div className="p-1.5 rounded-lg bg-amber-100/80 text-amber-600">
+            <Radio className="w-3.5 h-3.5" />
+          </div>
+          <div>
+            <span className="text-[10px] font-bold text-slate-500 block uppercase tracking-tight">Active Warnings</span>
+            <span className="text-xs font-black text-slate-900 font-mono">{alerts.length} Bulletins</span>
+          </div>
+        </div>
+
+        <div className="p-2.5 rounded-xl bg-slate-50/80 border border-slate-200 flex items-center gap-2 shadow-2xs">
+          <div className="p-1.5 rounded-lg bg-sky-100/80 text-sky-600">
+            <Home className="w-3.5 h-3.5" />
+          </div>
+          <div>
+            <span className="text-[10px] font-bold text-slate-500 block uppercase tracking-tight">Safe Shelters</span>
+            <span className="text-xs font-black text-slate-900 font-mono">{shelters.length} Verified</span>
+          </div>
+        </div>
+
+        <div className="p-2.5 rounded-xl bg-slate-50/80 border border-slate-200 flex items-center gap-2 shadow-2xs">
+          <div className="p-1.5 rounded-lg bg-emerald-100/80 text-emerald-600">
+            <Navigation className="w-3.5 h-3.5" />
+          </div>
+          <div>
+            <span className="text-[10px] font-bold text-slate-500 block uppercase tracking-tight">Nearest Help</span>
+            <span className="text-xs font-black text-slate-900 font-mono">
+              {userLocation ? 'GPS Locked' : 'Locate Me'}
+            </span>
+          </div>
+        </div>
       </div>
 
       {/* ─── Search & Category Filter Controls ─── */}
@@ -308,10 +355,10 @@ export default function CitizenMapClient({
               setActiveCategory('all');
               setSeverityFilter('all');
             }}
-            className={`px-3 py-1.5 rounded-xl transition-all ${
+            className={`px-3 py-1.5 rounded-xl border transition-all ${
               activeCategory === 'all'
-                ? 'bg-slate-900 text-white shadow-2xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+                : 'bg-slate-100 text-slate-600 border-slate-200/80 hover:bg-slate-200'
             }`}
           >
             All
@@ -319,10 +366,10 @@ export default function CitizenMapClient({
           <button
             type="button"
             onClick={() => setActiveCategory('incidents')}
-            className={`px-3 py-1.5 rounded-xl transition-all ${
+            className={`px-3 py-1.5 rounded-xl border transition-all ${
               activeCategory === 'incidents'
-                ? 'bg-blue-600 text-white shadow-2xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
+                : 'bg-slate-100 text-slate-600 border-slate-200/80 hover:bg-slate-200'
             }`}
           >
             Incidents ({incidents.length})
@@ -330,10 +377,10 @@ export default function CitizenMapClient({
           <button
             type="button"
             onClick={() => setActiveCategory('shelters')}
-            className={`px-3 py-1.5 rounded-xl transition-all ${
+            className={`px-3 py-1.5 rounded-xl border transition-all ${
               activeCategory === 'shelters'
-                ? 'bg-sky-600 text-white shadow-2xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                ? 'bg-sky-600 text-white border-sky-600 shadow-2xs'
+                : 'bg-slate-100 text-slate-600 border-slate-200/80 hover:bg-slate-200'
             }`}
           >
             Shelters ({shelters.length})
@@ -344,10 +391,10 @@ export default function CitizenMapClient({
               setActiveCategory('critical');
               setSeverityFilter('critical');
             }}
-            className={`px-3 py-1.5 rounded-xl transition-all ${
+            className={`px-3 py-1.5 rounded-xl border transition-all ${
               activeCategory === 'critical'
-                ? 'bg-red-600 text-white shadow-2xs'
-                : 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'
+                ? 'bg-red-600 text-white border-red-600 shadow-2xs'
+                : 'bg-red-50 text-red-700 border-red-200/80 hover:bg-red-100'
             }`}
           >
             Critical
@@ -369,7 +416,7 @@ export default function CitizenMapClient({
       )}
 
       {/* ─── Map Container ─── */}
-      <div className="relative w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100" style={{ height }}>
+      <div className="relative w-full overflow-hidden rounded-2xl border border-slate-300 bg-slate-100 shadow-inner" style={{ height }}>
         <MapContainer
           center={mapCenter}
           zoom={mapZoom}

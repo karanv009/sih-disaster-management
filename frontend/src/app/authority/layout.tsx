@@ -76,7 +76,7 @@ export default function AuthorityLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-100">
       <AuthoritySidebar />
       <main className="ml-64 min-h-screen transition-all duration-300">
         {children}

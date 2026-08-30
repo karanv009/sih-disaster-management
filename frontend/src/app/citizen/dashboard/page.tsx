@@ -27,24 +27,28 @@ export default function CitizenDashboard() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900 pb-20">
+    <main className="min-h-screen bg-slate-100 text-slate-900 pb-20">
       {/* 1. Header with Identity & Logout */}
       <DashboardHeader />
 
       <div className="mx-auto max-w-7xl space-y-8 px-6 py-8">
         {/* Welcome Section */}
-        <section>
-          <p className="text-xs font-bold uppercase tracking-[0.15em] text-emerald-600">
-            CITIZEN RESPONSE PORTAL
-          </p>
+        <section className="p-6 md:p-8 rounded-3xl bg-white border border-slate-200/90 shadow-xs">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold uppercase tracking-[0.15em] text-emerald-600">
+              CITIZEN RESPONSE PORTAL
+            </span>
+            <span className="text-slate-300">•</span>
+            <span className="text-xs font-semibold text-slate-500">Emergency & Disaster Support</span>
+          </div>
 
-          <h2 className="mt-1 text-3xl font-black tracking-tight text-slate-900">
+          <h2 className="mt-1.5 text-2xl md:text-3xl font-black tracking-tight text-slate-900">
             Civic Emergency & Disaster Hub
           </h2>
 
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
-            Report local incidents, broadcast emergency SOS signals, track relief status,
-            and connect with mutual aid networks across your district.
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">
+            Report localized hazards, broadcast immediate emergency SOS signals, track official disaster relief efforts,
+            and coordinate with district mutual aid networks in real-time.
           </p>
         </section>
 
